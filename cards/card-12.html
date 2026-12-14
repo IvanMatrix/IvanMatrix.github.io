@@ -1,0 +1,630 @@
+<div class="dj-outer-container">
+  <style>
+    /* 外层自适应容器：负责测算 Blogger 文章框宽度，避免横向滚动条 */
+    .dj-outer-container {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      margin: 20px 0;
+      box-sizing: border-box;
+    }
+
+    /* 真正的 DJ 打碟机器：保持原汁原味的比例与形状 */
+    .cyber-dj-wrapper {
+      --bg-dark: #080b11;
+      --panel-bg: #111622;
+      --accent-a: #00f2fe;
+      --accent-b: #ff007f;
+      --gold: #ffb703;
+      --text-main: #e2e8f0;
+      --text-muted: #64748b;
+      --border: #1e293b;
+      
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 800px; /* 固定原始理想宽度，保证外观形状完整 */
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 242, 254, 0.15);
+      box-sizing: border-box;
+      user-select: none;
+      transform-origin: top left;
+    }
+
+    .dj-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dj-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .dj-badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(0, 242, 254, 0.1);
+      color: var(--accent-a);
+      border: 1px solid var(--accent-a);
+    }
+
+    .dj-main-layout {
+      display: grid;
+      grid-template-columns: 1fr 220px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .deck-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .deck-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .deck-a-color { color: var(--accent-a); }
+    .deck-b-color { color: var(--accent-b); }
+
+    /* 原尺寸黑胶唱盘 */
+    .vinyl-container {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #000 30%, #111 70%, #222 100%);
+      border: 6px solid #1e293b;
+      position: relative;
+      cursor: grab;
+      box-shadow: 0 0 15px rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .vinyl-container:active { cursor: grabbing; }
+
+    .vinyl-grooves {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255,255,255,0.1);
+      position: absolute;
+    }
+
+    .vinyl-label {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #000;
+      position: relative;
+    }
+
+    .deck-a .vinyl-label { background: var(--accent-a); }
+    .deck-b .vinyl-label { background: var(--accent-b); }
+
+    .vinyl-center-hole {
+      width: 12px;
+      height: 12px;
+      background: #000;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+    }
+
+    .vinyl-marker {
+      position: absolute;
+      top: 8px;
+      width: 4px;
+      height: 20px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    /* 混音台 */
+    .mixer-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .eq-group {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .eq-knob {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .eq-slider {
+      appearance: slider-vertical;
+      -webkit-appearance: slider-vertical;
+      width: 16px;
+      height: 80px;
+      cursor: pointer;
+      accent-color: var(--accent-a);
+    }
+
+    .crossfader-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crossfader-container label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .crossfader-container input {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .dj-btn {
+      flex: 1;
+      padding: 8px 0;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .dj-btn:hover { background: #334155; }
+    .dj-btn.active {
+      background: var(--accent-a);
+      color: #000;
+      box-shadow: 0 0 10px var(--accent-a);
+    }
+
+    /* 采样垫 */
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pad-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--gold);
+      padding: 10px 0;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pad-btn:active {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    /* 波形图 */
+    .viz-container {
+      width: 100%;
+      height: 60px;
+      background: #030712;
+      border-radius: 8px;
+      margin-top: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .viz-container canvas {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+
+  <div class="cyber-dj-wrapper" id="dj-wrapper">
+    <div class="dj-header">
+      <div class="dj-title">CYBER MIXSTUDIO 2000</div>
+      <span class="dj-badge" id="audio-status">Audio Engine: Idle</span>
+    </div>
+
+    <div class="dj-main-layout">
+      <!-- DECK A -->
+      <div class="deck-panel deck-a">
+        <div class="deck-header deck-a-color">
+          <span>DECK A</span>
+          <span>128.0 BPM</span>
+        </div>
+
+        <div class="vinyl-container" id="vinyl-a">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-label">
+            A
+            <div class="vinyl-center-hole"></div>
+          </div>
+          <div class="vinyl-marker"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="dj-btn" id="play-a" onclick="togglePlay('a')">PLAY</button>
+          <button class="dj-btn" onclick="triggerScratch('a')">CUE</button>
+        </div>
+      </div>
+
+      <!-- MIXER -->
+      <div class="mixer-panel">
+        <div style="font-size: 0.75rem; font-weight: bold; color: var(--gold);">MASTER MIXER</div>
+        
+        <div class="eq-group">
+          <div class="eq-knob">
+            <span>HIGH</span>
+            <input type="range" class="eq-slider" id="eq-high" min="-12" max="12" value="0" step="0.5" oninput="updateEQ()">
+          </div>
+          <div class="eq-knob">
+            <span>MID</span>
+            <input type="range" class="eq-slider" id="eq-mid" min="-12" max="12" value="0" step="0.5" oninput="updateEQ()">
+          </div>
+          <div class="eq-knob">
+            <span>LOW</span>
+            <input type="range" class="eq-slider" id="eq-low" min="-12" max="12" value="0" step="0.5" oninput="updateEQ()">
+          </div>
+        </div>
+
+        <div class="crossfader-container">
+          <label>CROSSFADER</label>
+          <input type="range" id="crossfader" min="0" max="1" step="0.01" value="0.5" oninput="updateMixer()">
+        </div>
+      </div>
+
+      <!-- DECK B -->
+      <div class="deck-panel deck-b">
+        <div class="deck-header deck-b-color">
+          <span>DECK B</span>
+          <span>128.0 BPM</span>
+        </div>
+
+        <div class="vinyl-container" id="vinyl-b">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-label">
+            B
+            <div class="vinyl-center-hole"></div>
+          </div>
+          <div class="vinyl-marker"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="dj-btn" id="play-b" onclick="togglePlay('b')">PLAY</button>
+          <button class="dj-btn" onclick="triggerScratch('b')">CUE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAMPLE PADS -->
+    <div class="pad-grid">
+      <button class="pad-btn" onclick="playSample('airhorn')">AIRHORN</button>
+      <button class="pad-btn" onclick="playSample('drop')">BASS DROP</button>
+      <button class="pad-btn" onclick="playSample('scratch')">SCRATCH</button>
+      <button class="pad-btn" onclick="playSample('laser')">LASER</button>
+    </div>
+
+    <!-- VISUALIZER -->
+    <div class="viz-container">
+      <canvas id="dj-scope"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // --- 动态无损等比例缩放逻辑 ---
+    function fitDjStudio() {
+      const outer = document.querySelector('.dj-outer-container');
+      const inner = document.getElementById('dj-wrapper');
+      if (!outer || !inner) return;
+
+      const outerWidth = outer.clientWidth;
+      const baseWidth = 800;
+
+      if (outerWidth < baseWidth) {
+        const scale = outerWidth / baseWidth;
+        inner.style.transform = `scale(${scale})`;
+        outer.style.height = `${inner.offsetHeight * scale}px`;
+      } else {
+        inner.style.transform = 'scale(1)';
+        outer.style.height = 'auto';
+      }
+    }
+
+    window.addEventListener('resize', fitDjStudio);
+    setTimeout(fitDjStudio, 100);
+
+    // --- Web Audio 打碟引擎 ---
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let eqHigh = null, eqMid = null, eqLow = null;
+
+    const decks = {
+      a: { playing: false, angle: 0, gain: null, element: document.getElementById('vinyl-a') },
+      b: { playing: false, angle: 0, gain: null, element: document.getElementById('vinyl-b') }
+    };
+
+    function initDJAudio() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      masterGain = audioCtx.createGain();
+      
+      eqHigh = audioCtx.createBiquadFilter();
+      eqHigh.type = 'highshelf';
+      eqHigh.frequency.value = 3000;
+
+      eqMid = audioCtx.createBiquadFilter();
+      eqMid.type = 'peaking';
+      eqMid.frequency.value = 1000;
+
+      eqLow = audioCtx.createBiquadFilter();
+      eqLow.type = 'lowshelf';
+      eqLow.frequency.value = 320;
+
+      decks.a.gain = audioCtx.createGain();
+      decks.b.gain = audioCtx.createGain();
+
+      decks.a.gain.connect(eqLow);
+      decks.b.gain.connect(eqLow);
+      eqLow.connect(eqMid);
+      eqMid.connect(eqHigh);
+      eqHigh.connect(masterGain);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      updateMixer();
+      updateEQ();
+      document.getElementById('audio-status').textContent = 'Audio Engine: Active';
+      document.getElementById('audio-status').style.borderColor = '#10b981';
+      document.getElementById('audio-status').style.color = '#10b981';
+    }
+
+    function updateMixer() {
+      if (!audioCtx) return;
+      const xfade = parseFloat(document.getElementById('crossfader').value);
+      decks.a.gain.gain.value = Math.cos(xfade * 0.5 * Math.PI);
+      decks.b.gain.gain.value = Math.sin(xfade * 0.5 * Math.PI);
+    }
+
+    function updateEQ() {
+      if (!audioCtx || !eqHigh) return;
+      eqHigh.gain.value = parseFloat(document.getElementById('eq-high').value);
+      eqMid.gain.value = parseFloat(document.getElementById('eq-mid').value);
+      eqLow.gain.value = parseFloat(document.getElementById('eq-low').value);
+    }
+
+    function togglePlay(deckKey) {
+      initDJAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const deck = decks[deckKey];
+      deck.playing = !deck.playing;
+      const btn = document.getElementById(`play-${deckKey}`);
+
+      if (deck.playing) {
+        btn.textContent = 'PAUSE';
+        btn.classList.add('active');
+        startDeckSynth(deckKey);
+      } else {
+        btn.textContent = 'PLAY';
+        btn.classList.remove('active');
+        stopDeckSynth(deckKey);
+      }
+    }
+
+    function startDeckSynth(deckKey) {
+      const deck = decks[deckKey];
+      if (deck.loopInterval) clearInterval(deck.loopInterval);
+      
+      deck.loopInterval = setInterval(() => {
+        if (!deck.playing) return;
+        playKick(deck.gain);
+        setTimeout(() => playHat(deck.gain), 234);
+      }, 468);
+    }
+
+    function stopDeckSynth(deckKey) {
+      const deck = decks[deckKey];
+      if (deck.loopInterval) clearInterval(deck.loopInterval);
+    }
+
+    function playKick(targetGain) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+      g.gain.setValueAtTime(0.8, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+      osc.connect(g);
+      g.connect(targetGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    function playHat(targetGain) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'highpass';
+      osc.frequency.setValueAtTime(8000, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+      osc.connect(g);
+      g.connect(targetGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    function triggerScratch(deckKey) {
+      initDJAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      
+      const now = audioCtx.currentTime;
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.linearRampToValueAtTime(800, now + 0.08);
+      osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+      
+      g.gain.setValueAtTime(0.5, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+      
+      osc.connect(g);
+      g.connect(decks[deckKey].gain);
+      osc.start();
+      osc.stop(now + 0.18);
+
+      decks[deckKey].angle += 45;
+    }
+
+    function playSample(type) {
+      initDJAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+
+      if (type === 'airhorn') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(466, now);
+        g.gain.setValueAtTime(0.4, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      } else if (type === 'drop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.5);
+        g.gain.setValueAtTime(0.8, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      } else if (type === 'scratch') {
+        triggerScratch('a');
+        return;
+      } else if (type === 'laser') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1500, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.15);
+        g.gain.setValueAtTime(0.5, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      }
+
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start();
+      osc.stop(now + 0.5);
+    }
+
+    // Canvas Visualizer
+    const canvas = document.getElementById('dj-scope');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.parentElement.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function animate() {
+      ['a', 'b'].forEach(key => {
+        const deck = decks[key];
+        if (deck.playing) {
+          deck.angle = (deck.angle + 2) % 360;
+        }
+        deck.element.style.transform = `rotate(${deck.angle}deg)`;
+      });
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (analyser) {
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyser.getByteFrequencyData(dataArray);
+
+        const barWidth = (canvas.width / bufferLength) * 2;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+          const barHeight = (dataArray[i] / 255) * canvas.height;
+          
+          const grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
+          grad.addColorStop(0, '#00f2fe');
+          grad.addColorStop(1, '#ff007f');
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
+          x += barWidth;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</div>
