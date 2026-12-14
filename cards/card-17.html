@@ -1,0 +1,158 @@
+<!-- 1. 博文容器卡片 -->
+<div id="matrix-card" style="
+  position: relative;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 35px 40px;
+  background: #020b05; /* 极深墨绿黑底色 */
+  border: 1px solid #003b11;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 255, 65, 0.15);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #d0ffd6;
+  line-height: 1.8;
+">
+
+  <!-- 2. 代码雨 Canvas 画布 -->
+  <canvas id="matrix-canvas" style="
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  "></canvas>
+
+  <!-- 3. 博文文字层 -->
+  <div style="position: relative; z-index: 1;">
+    <h2 style="margin-top: 0; color: #00ff41; font-size: 1.8rem; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 8px rgba(0,255,65,0.4);">
+      <span style="display:inline-block; width:10px; height:10px; background:#00ff41; border-radius:50%; box-shadow:0 0 12px #00ff41;"></span>
+      Matrix 代码雨交互
+    </h2>
+    
+    <p>试着在这块区域内快速移动鼠标：指针会像网络入侵扰动一样，强制打断代码下落序列并激发出一片高亮的代码突爆。</p >
+
+    <div style="
+      background: rgba(2, 20, 8, 0.85);
+      border: 1px solid #005c1e;
+      border-left: 4px solid #00ff41;
+      padding: 14px 18px;
+      margin: 20px 0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    ">
+      01010011 💻 <strong>经典复刻：</strong><br>
+      结合了 Katakana 日文假名、阿拉伯数字与特殊符号。采用 `rgba(2, 11, 5, 0.08)` 动态半透明覆盖机制，优雅实现尾迹拖影。
+    </div>
+
+    <p>适合用于网络安全、极客黑客文化、开源项目或加密算法相关的博客文章背景。</p >
+  </div>
+</div>
+
+<!-- 4. 代码雨核心生成算法 -->
+<script>
+(function() {
+  const container = document.getElementById('matrix-card');
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  let fontSize = 14;
+  let columns = 0;
+  let drops = [];
+
+  // 字符集：日文半角假名 + 数字 + 符号
+  const chars = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789$+-*/=%&';
+
+  function resize() {
+    width = canvas.width = container.offsetWidth;
+    height = canvas.height = container.offsetHeight;
+    columns = Math.floor(width / fontSize);
+    
+    // 初始化每一列雨滴的下落 Y 坐标
+    drops = [];
+    for (let i = 0; i < columns; i++) {
+      drops[i] = Math.random() * -100; // 随机延迟起始点，避免同时落下
+    }
+  }
+
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  // 鼠标交互点
+  const mouse = { x: null, y: null };
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+
+    // 计算鼠标所在的代码列，并强制该列及相邻列重新下落
+    if (mouse.x !== null) {
+      let col = Math.floor(mouse.x / fontSize);
+      for (let offset = -2; offset <= 2; offset++) {
+        let c = col + offset;
+        if (c >= 0 && c < columns) {
+          drops[c] = Math.floor(mouse.y / fontSize); // 重置雨滴到光标高度
+        }
+      }
+    }
+  });
+
+  container.addEventListener('mouseleave', () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  function draw() {
+    // 关键技巧：使用带超高透明度的黑色覆盖上一帧，形成自然的拖尾（Trail）效果
+    ctx.fillStyle = 'rgba(2, 11, 5, 0.08)';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.font = fontSize + 'px monospace';
+
+    for (let i = 0; i < drops.length; i++) {
+      // 随机选取字符
+      const text = chars.charAt(Math.floor(Math.random() * chars.length));
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+
+      // 判断是否在鼠标附近（触发高亮爆裂）
+      let isNearMouse = false;
+      if (mouse.x !== null && mouse.y !== null) {
+        let dx = x - mouse.x;
+        let dy = y - mouse.y;
+        if (Math.sqrt(dx * dx + dy * dy) < 45) {
+          isNearMouse = true;
+        }
+      }
+
+      if (isNearMouse) {
+        // 鼠标掠过时的超高亮青白光
+        ctx.fillStyle = '#a6fffa';
+        ctx.shadowColor = '#00ffff';
+        ctx.shadowBlur = 8;
+      } else {
+        // 头部下落点浅绿，尾迹深绿
+        ctx.fillStyle = Math.random() > 0.9 ? '#ffffff' : '#00ff41';
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.fillText(text, x, y);
+
+      // 如果超出底部，按概率重置回顶部
+      if (y > height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+
+      drops[i]++;
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+})();
+</script>
