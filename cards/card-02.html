@@ -1,0 +1,228 @@
+<div id="blogger-chatbot-widget">
+<style>
+
+#blogger-chatbot-widget{--bg:#ededed;--panel:#f7f7f7;--line:#e7e7e7;--text:#222;--muted:#999;--green:#95ec69;--green-hover:#85dc59;--white:#fff}
+#blogger-chatbot-widget, #blogger-chatbot-widget *{box-sizing:border-box}#blogger-chatbot-widget .app {width:min(980px,100%);height:min(820px,94vh);min-height:560px;background:#f5f5f5;border:1px solid #d8d8d8;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px #00000018}#blogger-chatbot-widget header {height:68px;flex:0 0 68px;padding:0 22px;background:#f7f7f7;border-bottom:1px solid #e6e6e6;display:flex;align-items:center;gap:12px}#blogger-chatbot-widget .logo {width:38px;height:38px;border-radius:50%;background:#07c160;color:white;display:grid;place-items:center;font-size:21px}#blogger-chatbot-widget h1 {font-size:16px;font-weight:600;margin:0;color:#222}#blogger-chatbot-widget header p {margin:1px 0 0;color:#999;font-size:11px}#blogger-chatbot-widget .status {margin-left:auto;color:#999;font-size:12px;display:flex;align-items:center;gap:7px}#blogger-chatbot-widget .dot {width:7px;height:7px;border-radius:50%;background:#07c160}#blogger-chatbot-widget .toolbar {padding:9px 18px;display:flex;gap:8px;flex-wrap:wrap;background:#f7f7f7;border-bottom:1px solid #e8e8e8}#blogger-chatbot-widget button {font:inherit;cursor:pointer;border:1px solid #dedede;background:#fff;color:#555;border-radius:5px;padding:7px 12px;transition:background .15s,border-color .15s}#blogger-chatbot-widget button:hover {border-color:#c8c8c8;background:#f0f0f0}#blogger-chatbot-widget .toolbar button {font-size:12px;color:#777;padding:6px 11px}#blogger-chatbot-widget .chat {flex:1;overflow:auto;padding:24px clamp(16px,5vw,54px);display:flex;flex-direction:column;gap:22px;scroll-behavior:smooth;background:#ededed}#blogger-chatbot-widget .msg {display:flex;gap:10px;max-width:82%;align-items:flex-start}#blogger-chatbot-widget .msg.user {align-self:flex-end;flex-direction:row-reverse}#blogger-chatbot-widget .avatar {flex:0 0 38px;height:38px;border-radius:5px;display:grid;place-items:center;background:#d8e8df;color:#39875b;font-size:17px;overflow:hidden}#blogger-chatbot-widget .user .avatar {background:#d7e8d1;color:#4e8d3e}#blogger-chatbot-widget .bubble {position:relative;padding:10px 13px;background:#fff;border:0;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #00000008;color:#222}#blogger-chatbot-widget .bubble:before {content:"";position:absolute;top:12px;left:-6px;border-width:6px 6px 6px 0;border-style:solid;border-color:transparent #fff transparent transparent}#blogger-chatbot-widget .user .bubble {background:var(--green);border-radius:5px;box-shadow:none}#blogger-chatbot-widget .user .bubble:before {left:auto;right:-6px;border-width:6px 0 6px 6px;border-color:transparent transparent transparent var(--green)}#blogger-chatbot-widget .meta {font-size:10px;color:#aaa;margin:5px 2px 0}#blogger-chatbot-widget .user .meta {text-align:right}#blogger-chatbot-widget .welcome {margin:auto;max-width:560px;text-align:center;color:#999}#blogger-chatbot-widget .welcome .big {font-size:42px;margin-bottom:8px;color:#07c160}#blogger-chatbot-widget .welcome h2 {color:#444;font-size:20px;font-weight:500;margin:4px}#blogger-chatbot-widget .suggestions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}#blogger-chatbot-widget .suggestions button {font-size:12px;border-radius:4px}#blogger-chatbot-widget .composer {padding:13px 18px 14px;border-top:1px solid #e5e5e5;background:#f7f7f7}#blogger-chatbot-widget .inputrow {display:flex;gap:10px;align-items:flex-end}#blogger-chatbot-widget .inputrow textarea {resize:none;flex:1;min-height:48px;max-height:140px;padding:12px 14px;border:1px solid #e5e5e5;border-radius:5px;background:#fff;color:#222;font:inherit;outline:none}#blogger-chatbot-widget .inputrow textarea:focus {border-color:#c8c8c8}#blogger-chatbot-widget .send {background:#07c160;border:0;color:#fff;border-radius:5px;padding:11px 20px;font-weight:600;min-width:82px}#blogger-chatbot-widget .send:hover {background:#06ad56;border-color:#06ad56;color:#fff}#blogger-chatbot-widget .hint {font-size:11px;color:#aaa;margin:7px 3px 0}
+@media(max-width:600px){#blogger-chatbot-widget .app {height:100vh;min-height:0;border-radius:0;border:0}#blogger-chatbot-widget .chat {padding:16px 12px}#blogger-chatbot-widget .msg {max-width:94%}#blogger-chatbot-widget .avatar {flex-basis:34px;height:34px}#blogger-chatbot-widget .toolbar {padding:8px 12px}#blogger-chatbot-widget .composer {padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}
+
+#blogger-chatbot-widget{width:100%;max-width:980px;margin:18px auto;color:#222;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+#blogger-chatbot-widget .app{width:100%;height: min(760px, 78vh);min-height:560px;}
+@media(max-width:600px){#blogger-chatbot-widget{margin:10px auto;}#blogger-chatbot-widget .app{height: min(720px, 78vh);min-height:520px;border-radius:8px;}}
+
+</style>
+<main class="app">
+<header><div class="logo">✦</div><div><h1>苍想科技</h1><p>聊天机器人</p></div><div class="status"><span class="dot"></span>在线</div></header>
+<nav class="toolbar">
+<button id="newChat" type="button">＋ 新对话</button><button id="exportChat" type="button">导出对话</button><button id="clearMemory" type="button">清除记忆</button>
+</nav>
+<section aria-live="polite" class="chat" id="chat">
+<div class="welcome" id="welcome"><div class="big">✦</div><h2>你好！我是聊天机器人</h2></div>
+</section>
+<footer class="composer"><div class="inputrow"><textarea id="input" placeholder="输入消息…（Enter 发送，Shift + Enter 换行）" rows="1"></textarea><button class="send" id="send" type="button">发送</button></div></footer>
+</main>
+<script>
+(function(){
+ const root=document.getElementById('blogger-chatbot-widget');
+ if(!root || root.dataset.initialized==='1') return;
+ root.dataset.initialized='1';
+ const $ = s => root.querySelector(s);
+const chat = $('#chat'), input = $('#input');
+let history = JSON.parse(localStorage.getItem('offline_chat_history') || '[]');
+let memory = JSON.parse(localStorage.getItem('offline_chat_memory') || '{"name":"","topic":"","lastQuestion":""}');
+const save = () => { localStorage.setItem('offline_chat_history', JSON.stringify(history.slice(-100))); localStorage.setItem('offline_chat_memory', JSON.stringify(memory)); };
+const escapeHTML = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function addMessage(role,text,stamp=true){
+  $('#welcome')?.remove();
+  const wrap=document.createElement('div'); wrap.className='msg '+role;
+  const avatar=document.createElement('div'); avatar.className='avatar'; avatar.textContent=role==='user'?'我':'机';
+  const content=document.createElement('div'); content.style.minWidth='0';
+  const bubble=document.createElement('div'); bubble.className='bubble'; bubble.textContent=text;
+  content.appendChild(bubble);
+  if(stamp){const meta=document.createElement('div');meta.className='meta';meta.textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});content.appendChild(meta);}
+  wrap.append(avatar,content);chat.appendChild(wrap);chat.scrollTop=chat.scrollHeight;
+}
+function norm(s){return s.toLowerCase().replace(/[，。！？、,.!?；;：:“”"'（）()【】\[\]\s]/g,'');}
+function includesAny(s,arr){return arr.some(x=>s.includes(x));}
+function extractName(s){
+ const m=s.match(/(?:我叫|我的名字是|你可以叫我|称呼我为)([\u4e00-\u9fa5A-Za-z0-9_-]{1,12})/);
+ return m?m[1]:'';
+}
+function calc(s){
+ const m=s.match(/(?:算一下|计算|等于多少|帮我算|结果是)?\s*(-?\d+(?:\.\d+)?)\s*([+\-*/×÷])\s*(-?\d+(?:\.\d+)?)/);
+ if(!m)return null;const a=Number(m[1]),b=Number(m[3]);let v;
+ switch(m[2]){case '+':v=a+b;break;case '-':v=a-b;break;case '*':case '×':v=a*b;break;case '/':case '÷':if(b===0)return '除数不能为零。';v=a/b;break;}
+ return `${a} ${m[2]} ${b} = ${Number(v.toFixed(8))}`;
+}
+const knowledge = [
+ { keys: ['光为什么是彩色', '彩虹为什么', '彩虹形成'], answer: '彩虹通常是阳光进入空气中的小水滴后发生折射, 反射和色散形成的. 不同颜色的光偏折角度略有不同, 于是我们看到了红 橙 黄 绿 蓝 靛 紫等颜色.' },
+ { keys: ['为什么天空是蓝', '天空为什么蓝'], answer: '阳光包含多种颜色. 进入大气层后, 较短波长的蓝光比红光更容易被空气分子散射, 所以从大多数方向看天空时, 蓝光更明显, 天空就显得蓝.' },
+ { keys: ['水的沸点', '水多少度沸腾', '水几度沸腾'], answer: '在标准大气压(海平面附近)下, 纯水的沸点约为 100°C. 气压降低时, 沸点通常也会降低.' },
+ { keys: ['地球离太阳多远', '太阳离地球多远'], answer: '地球到太阳的平均距离约为 1.496 亿公里, 也称为一个天文单位. 地球轨道略呈椭圆, 因此实际距离会随季节变化.' },
+ { keys: ['光速是多少', '光的速度'], answer: '真空中的光速约为每秒 299,792,458 米, 也就是约 30 万公里每秒.' },
+ { keys: ['植物怎么进行光合作用', '什么是光合作用'], answer: '光合作用是植物利用阳光, 把水和二氧化碳转化为糖类, 并释放氧气的过程. 它为植物生长提供能量来源, 也对地球大气中的氧气循环非常重要.' },
+ { keys: ['人工智能是什么', '什么是人工智能'], answer: '人工智能(AI)是让计算机完成通常需要人类智能参与的任务的一类技术, 例如识别图像, 理解语言, 寻找模式和辅助决策. 不同 AI 系统的能力差异很大.' },
+ { keys: ['互联网是什么', '什么是互联网'], answer: '互联网是由许多相互连接的计算机网络组成的全球网络. 网页, 电子邮件, 视频通话和在线服务都可以通过互联网传输数据.' },
+ { keys: ['怎么缓解压力', '压力很大怎么办', '感觉压力大'], answer: '可以先试试几个简单步骤: 暂停手头的事, 慢慢做几次深呼吸; 把让你有压力的事情写下来; 挑一件最小, 最容易开始的事先做. 如果压力持续影响睡眠或日常生活, 也可以找信任的人或专业人士聊聊.' },
+ { keys: ['睡不着怎么办', '失眠怎么办'], answer: '可以试着固定起床时间, 睡前减少强光和屏幕刺激, 避免傍晚后摄入咖啡因, 并让卧室保持安静舒适. 如果长期睡不好或明显影响生活, 建议咨询医疗专业人士.' },
+ { keys: ['如何学习', '怎么提高学习效率', '学习效率'], answer: '可以试试: 把目标拆成 25—40 分钟的小段; 学习后合上资料回忆重点; 隔天再复习; 用练习题检验理解. 比起长时间被动阅读, 主动回忆通常更有帮助.' },
+ { keys: ['谢谢', '感谢'], answer: '不用谢!' }
+];
+
+function answer(raw) {
+ const s = norm(raw), name = extractName(raw);
+
+ if (name) {
+  memory.name = name;
+  return `认识你很高兴, ${name}! 我会在这次浏览器本地记忆中记住这个称呼.`;
+ }
+
+ if (includesAny(s, ['你是', '你谁', '你叫什么', '你是谁', '介绍一下你', '你是什么']))
+  return '我是超微量聊天机器人,为击碎大厂的神话而生.';
+  
+ if (includesAny(s, ['苍想', '袋狼', '澳洲']))
+  return '苍想科技,就像与世无争的澳洲袋狼一样.\n不做什么看起来功能很多,但瞎搜集用户信息的伪人.';
+
+ if (includesAny(s, ['我是谁']))
+  return memory.name ? `你告诉过我, 你叫${memory.name}.` : '你还没有告诉我你的名字. 你可以说"我叫小明".';
+
+ if (includesAny(s, ['你好', '嗨', '哈喽', 'hello', '早上好', '下午好', '晚上好']))
+  return ['你好! ', '嗨! ', '你好呀! '][Math.floor(Math.random() * 3)];
+ 
+ if (includesAny(s, ['哦', '嗯', '原来是这样']))
+  return '对';
+
+ if (includesAny(s, ['笨']))
+  return '我认.但无论你怎么讲,我只回复一句话: 我这种笨乌鸦,比关在大厂笼子里的"聪明鸟"好太多.';
+  
+ if (includesAny(s, ['你好吗', '最近怎么样', '过得怎么样']))
+  return '还不错.';
+
+ if (includesAny(s, ['再见', '拜拜', '下次聊', '晚安']))
+  return '再见,有空再聊!';
+  
+ if (includesAny(s, ['哈', '嘿', '嘎', '哼']))
+  return '有趣';
+
+ if (includesAny(s, ['你喜欢', '你最喜欢']))
+  return '我喜欢言简意赅地聊天,能尽可能的用几句话诚实地介绍完我的人格,最好.';
+
+ if (includesAny(s, ['服了']))
+  return '你对我要求太高了.';
+ 
+ if (includesAny(s, ['重复']))
+  return '确实,我就是会重复这一句话.';
+
+ const c = calc(raw);
+ if (c) return c;
+
+ for (const item of knowledge) {
+  if (item.keys.some(k => s.includes(norm(k)))) return item.answer;
+ }
+
+ if (includesAny(s, ['难过', '伤心', '不开心', '心情不好', '沮丧', '孤独']))
+  return '听起来你现在可能不太好受, 放轻松.';
+  
+ if (includesAny(s, ['垃圾', '烂', '狗屎', '傻逼', '二逼', '破', '滚', '蠢']))
+  return '找一车牛来弄你! [狗头]';
+  
+ if (includesAny(s, ['开心', '高兴', '太棒了', '成功了', '好消息']))
+  return '听起来是件让人开心的事! 恭喜你.';
+
+ if (includesAny(s, ['生气', '愤怒', '烦死了', '讨厌']))
+  return '感觉这件事真的让你很烦. 先缓一缓也许有帮助.';
+
+ if (includesAny(s, ['晴', '天气', '下雨']))
+  return '天气这种事情,对我来说,还挺陌生的.';
+
+ if (includesAny(s, ['几点', '现在时间']))
+  return '你可以看看消息框下面,这里应该记录着现在的时间,只是几点几分,日期你去别的地方看吧.';
+
+ if (includesAny(s, ['讲个笑话', '说个笑话', '笑话']))
+  return '有一天, 程序员去买面包, 店员问:"要几个?" 程序员说:"先给我一个, 如果有剩下的, 再给我两个."';
+
+ if (includesAny(s, ['帮我']))
+  return '不帮.';
+
+ if (includesAny(s, ['为什么', '怎么回事', '原因是什么']))
+  return '你谷歌一下吧, 很多事还需要让人们有自主搜集和判断信息的能力为好.';
+
+ if (raw.trim().endsWith('?') || raw.trim().endsWith('？') || includesAny(s, ['是什么', '怎么做', '如何', '能不能', '可以吗']))
+  return '不知道,你可以谷歌一下,我们这些聊天机器人也有误导人的副作用.';
+
+ return '我的朋友,我现在还是太低级了.如果你发现我一直重复这句话,那一定是知识远远不如你,并且接不住你的情绪.只能用这句话来做成"普罗克拉斯提斯之床了". ';
+}
+
+function send(text = input.value) {
+ const raw = text.trim();
+ if (!raw) return;
+
+ addMessage('user', raw);
+ history.push({ role: 'user', text: raw });
+
+ const reply = answer(raw);
+ memory.lastQuestion = raw;
+
+ setTimeout(() => {
+  addMessage('bot', reply);
+  history.push({ role: 'bot', text: reply });
+  save();
+ }, 180);
+
+ input.value = '';
+ input.style.height = 'auto';
+}
+
+$('#send').addEventListener('click', () => send());
+
+input.addEventListener('keydown', e => {
+ if (e.key === 'Enter' && !e.shiftKey) {
+  e.preventDefault();
+  send();
+ }
+});
+
+input.addEventListener('input', () => {
+ input.style.height = 'auto';
+ input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+});
+
+root.querySelectorAll('[data-prompt]').forEach(b =>
+ b.addEventListener('click', () => send(b.dataset.prompt))
+);
+
+$('#newChat').onclick = () => {
+ history = [];
+ chat.innerHTML = '';
+ memory.topic = '';
+ save();
+ chat.innerHTML = '<div class="welcome"><div class="big">✦</div><h2>新对话开始了</h2><div>之前的聊天记录已清空; 本地称呼记忆仍保留.</div></div>';
+};
+
+$('#clearMemory').onclick = () => {
+ if (confirm('确定清除本地保存的聊天记录吗?')) {
+  history = [];
+  memory = { name: '', topic: '', lastQuestion: '' };
+  localStorage.removeItem('offline_chat_history');
+  localStorage.removeItem('offline_chat_memory');
+  chat.innerHTML = '<div class="welcome"><div class="big">✦</div><h2>本地记忆已清除</h2><div>现在可以开始一段全新的对话.</div></div>';
+ }
+};
+
+$('#exportChat').onclick = () => {
+ const text = history.map(x => (x.role === 'user' ? '你' : '助手') + ':' + x.text).join('\n\n');
+ const blob = new Blob([text || '暂无对话'], { type: 'text/plain;charset=utf-8' });
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = '离线聊天记录.txt';
+ a.click();
+ URL.revokeObjectURL(a.href);
+};
+
+if (history.length) {
+ $('#welcome')?.remove();
+ history.forEach(x => addMessage(x.role === 'user' ? 'user' : 'bot', x.text));
+}
+})();
+
+</script>
+</div>
