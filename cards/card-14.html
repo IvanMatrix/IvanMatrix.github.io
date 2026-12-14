@@ -1,0 +1,388 @@
+<!-- Blogger 博文专用独立黑客终端组件 -->
+<div class="idf-terminal-wrapper" dir="ltr" onclick="initCyberAudioOnce()">
+  <!-- 内部 HUD 背景网格 -->
+  <div class="idf-hud-grid"></div>
+
+  <!-- 终端内容区 -->
+  <div class="idf-terminal-container">
+    <div class="idf-terminal-header">IDF // UNIT 8200 C4I</div>
+
+    <div class="idf-status-bar">
+      <div class="idf-status-item">
+        <div class="idf-blink-dot"></div>
+        <span>SECURE CONNECTION // ESTABLISHED</span>
+      </div>
+      <div>SYS.LOC: 32.0853° N, 34.7818° E</div>
+    </div>
+
+    <!-- 打字解密文本显示区 -->
+    <div class="idf-cyber-title">
+      <span id="idf-scramble-text"></span><span class="idf-cursor"></span>
+    </div>
+
+    <!-- 底部控制栏：声音提示与静音开关按钮 -->
+    <div class="idf-bottom-bar">
+      <button type="button" class="idf-audio-toggle" id="idfAudioBtn" onclick="toggleCyberAudio(event)">
+        AUDIO: <span id="idfAudioStatus">OFF</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- 1. 作用域隔离：所有样式仅作用于 .idf-terminal-wrapper 及其内部 --- */
+  .idf-terminal-wrapper {
+    /* 局部变量 */
+    --bg-color: #060907;
+    --term-green: #00ff66;
+    --term-dim: #005522;
+    --scanline-color: rgba(0, 255, 102, 0.04);
+
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    height: 380px;
+    margin: 20px auto;
+    background-color: var(--bg-color);
+    color: var(--term-green);
+    font-family: 'Courier New', Courier, monospace !important;
+    border: 1px solid var(--term-dim);
+    border-radius: 6px;
+    overflow: hidden; /* 关键：防止 CRT 滤镜溢出到博文外部 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 102, 0.1);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    direction: ltr !important; /* 强制设为从左向右 */
+  }
+
+  /* --- 2. 框内 CRT 扫描线与微弱闪烁（仅限框内） --- */
+  .idf-terminal-wrapper::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(var(--scanline-color) 50%, rgba(0, 0, 0, 0.3) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    z-index: 5;
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+  }
+
+  .idf-terminal-wrapper::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: rgba(18, 16, 16, 0.1);
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+    animation: idf-flicker 0.15s infinite;
+  }
+
+  @keyframes idf-flicker {
+    0% { opacity: 0.25; }
+    50% { opacity: 0.02; }
+    100% { opacity: 0.2; }
+  }
+
+  /* --- 3. 框内 HUD 背景网格 --- */
+  .idf-hud-grid {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: 
+      radial-gradient(var(--term-dim) 1px, transparent 0),
+      linear-gradient(to right, rgba(0, 255, 102, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 255, 102, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px, 80px 80px, 80px 80px;
+    z-index: 1;
+    opacity: 0.6;
+  }
+
+  /* --- 4. 终端核心内容 --- */
+  .idf-terminal-container {
+    position: relative;
+    z-index: 2;
+    width: 90%;
+    border: 1px solid var(--term-dim);
+    background: rgba(6, 9, 7, 0.85);
+    box-shadow: inset 0 0 15px rgba(0, 255, 102, 0.05);
+    padding: 30px 25px 15px 25px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    text-align: left; /* 改为左对齐 */
+  }
+
+  .idf-terminal-header {
+    position: absolute;
+    top: -11px;
+    left: 15px; /* 标题牌移到左侧 */
+    background: var(--bg-color);
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--term-dim);
+    letter-spacing: 2px;
+    border: 1px solid var(--term-dim);
+  }
+
+  .idf-status-bar {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--term-dim);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .idf-status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .idf-blink-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--term-green);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--term-green);
+    animation: idf-pulse 1s infinite alternate;
+  }
+
+  @keyframes idf-pulse {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+  }
+
+  .idf-cyber-title {
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1.5;
+    min-height: 70px;
+    word-break: break-all;
+    text-align: left; /* 文字左对齐 */
+  }
+
+  .idf-scramble-char {
+    color: var(--term-dim);
+  }
+
+  .idf-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 22px;
+    background-color: var(--term-green);
+    vertical-align: sub;
+    box-shadow: 0 0 6px var(--term-green);
+    animation: idf-cursor-blink 0.6s infinite;
+  }
+
+  @keyframes idf-cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* 底部控制工具栏 */
+  .idf-bottom-bar {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .idf-sound-hint {
+    font-size: 10px;
+    color: var(--term-dim);
+    letter-spacing: 1px;
+    text-align: left;
+  }
+
+  /* 音频开关按钮 */
+  .idf-audio-toggle {
+    background: transparent;
+    border: 1px solid var(--term-dim);
+    color: var(--term-green);
+    font-family: inherit;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+    outline: none;
+    z-index: 10;
+  }
+
+  .idf-audio-toggle:hover {
+    background: var(--term-dim);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
+  }
+
+  .idf-audio-toggle.muted {
+    color: var(--term-dim);
+    border-color: rgba(0, 85, 34, 0.5);
+  }
+</style>
+
+<script>
+  (function() {
+    // --- 独立音频控制 ---
+    let audioCtx = null;
+    let audioEnabled = false;
+    let isMuted = false;
+
+    // 点击终端启动音频上下文
+    window.initCyberAudioOnce = function() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioEnabled = true;
+        updateAudioUI();
+      }
+    };
+
+    // 开关/静音切换
+    window.toggleCyberAudio = function(e) {
+      if (e) e.stopPropagation(); // 阻止冒泡
+      
+      if (!audioCtx) {
+        window.initCyberAudioOnce();
+        isMuted = false;
+      } else {
+        isMuted = !isMuted;
+      }
+      updateAudioUI();
+    };
+
+    function updateAudioUI() {
+      const btn = document.getElementById('idfAudioBtn');
+      const statusText = document.getElementById('idfAudioStatus');
+      if (!btn || !statusText) return;
+
+      if (!audioEnabled || isMuted) {
+        statusText.innerText = 'OFF';
+        btn.classList.add('muted');
+      } else {
+        statusText.innerText = 'ON';
+        btn.classList.remove('muted');
+      }
+    }
+
+    function playKeyBeep() {
+      if (!audioEnabled || isMuted || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800 + Math.random() * 600, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.03);
+    }
+
+    function playLockBeep() {
+      if (!audioEnabled || isMuted || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    }
+
+    // --- 解密逻辑 ---
+    class TextScramble {
+      constructor(el) {
+        this.el = el;
+        // 用俄文字母 + 特殊符号 + 数字作为动效乱码
+        this.chars = 'БГДЖИЛПФЦЧШЩЪЫЭЮЯ0123456789%#$@&<>[]{}';
+        this.update = this.update.bind(this);
+      }
+
+      setText(newText) {
+        const oldText = this.el.innerText;
+        const length = Math.max(oldText.length, newText.length);
+        const promise = new Promise((resolve) => this.resolve = resolve);
+        this.queue = [];
+
+        for (let i = 0; i < length; i++) {
+          const from = oldText[i] || '';
+          const to = newText[i] || '';
+          const start = Math.floor(Math.random() * 15);
+          const end = start + Math.floor(Math.random() * 20) + 10;
+          this.queue.push({ from, to, start, end, char: '' });
+        }
+
+        cancelAnimationFrame(this.frameRequest);
+        this.frame = 0;
+        this.update();
+        return promise;
+      }
+
+      update() {
+        let output = '';
+        let complete = 0;
+
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+          let { from, to, start, end, char } = this.queue[i];
+
+          if (this.frame >= end) {
+            complete++;
+            output += to;
+          } else if (this.frame >= start) {
+            if (!char || Math.random() < 0.28) {
+              char = this.chars[Math.floor(Math.random() * this.chars.length)];
+              this.queue[i].char = char;
+              playKeyBeep();
+            }
+            output += `<span class="idf-scramble-char">${char}</span>`;
+          } else {
+            output += from;
+          }
+        }
+
+        this.el.innerHTML = output;
+
+        if (complete === this.queue.length) {
+          playLockBeep();
+          this.resolve();
+        } else {
+          this.frameRequest = requestAnimationFrame(this.update);
+          this.frame++;
+        }
+      }
+    }
+
+    // 绑定到独立容器内部的 DOM 节点
+    const el = document.getElementById('idf-scramble-text');
+    if (el) {
+      const fx = new TextScramble(el);
+      const phrases = [
+        'Обработка изображений',
+        'Киберразведка', 
+        'Технические преимущества, абсолютная безопасность.',
+        'INITIALIZING THE PROTOCOL...'
+      ];
+
+      let counter = 0;
+      const nextPhrase = () => {
+        fx.setText(phrases[counter]).then(() => {
+          setTimeout(nextPhrase, 3000);
+        });
+        counter = (counter + 1) % phrases.length;
+      };
+
+      setTimeout(nextPhrase, 500);
+    }
+  })();
+</script>
