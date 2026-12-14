@@ -1,0 +1,306 @@
+<!-- 引入 Google 科技感字体 -->
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet" />
+
+<style>
+  .swarm-card {
+    background: #050811;
+    border: 1px solid #1e293b;
+    border-top: 4px solid #10b981;
+    border-radius: 12px;
+    padding: 24px;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    max-width: 680px;
+    margin: 20px auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(16, 185, 129, 0.15);
+    position: relative;
+    user-select: none;
+  }
+
+  .swarm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .swarm-title {
+    color: #34d399;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .swarm-badge {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid #10b981;
+    color: #10b981;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Fira Code', monospace;
+  }
+
+  .swarm-canvas-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .swarm-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    font-size: 11px;
+    color: #64748b;
+    pointer-events: none;
+    letter-spacing: 0.5px;
+  }
+
+  .swarm-btn {
+    background: #059669;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(5, 150, 105, 0.4);
+    transition: all 0.2s ease;
+  }
+
+  .swarm-btn:hover {
+    background: #10b981;
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.7);
+  }
+</style>
+
+<div class="swarm-card">
+  <div class="swarm-header">
+    <span class="swarm-title">群体智能：自主涌现模拟</span>
+    <span class="swarm-badge">Bio-Swarm 3D</span>
+  </div>
+
+  <p style="font-size: 13.5px; color: #94a3b8; line-height: 1.6; margin: 0;">
+    模拟经过强化学习与局部规则演化的生物粒子群。将鼠标移入画布中，试着成为它们的“食物”或“天敌”，观察整个群体的实时演化行为。
+  </p >
+
+  <div class="swarm-canvas-container" id="swarmContainer">
+    <canvas id="swarmCanvas"></canvas>
+    <div class="swarm-hint">移动鼠标参与群体互动</div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="font-size: 13px; color: #cbd5e1;">
+      当前互动模式：<span id="swarmMode" style="color: #38bdf8; font-weight: 600;">食物吸引</span>
+    </div>
+    <button class="swarm-btn" onclick="toggleSwarmMode()">切换行为模式</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('swarmContainer');
+  const canvas = document.getElementById('swarmCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = container.offsetWidth;
+    canvas.height = container.offsetHeight;
+  }
+  resize();
+
+  class Vector {
+    constructor(x, y) { this.x = x || 0; this.y = y || 0; }
+    add(v) { this.x += v.x; this.y += v.y; return this; }
+    sub(v) { this.x -= v.x; this.y -= v.y; return this; }
+    mult(n) { this.x *= n; this.y *= n; return this; }
+    div(n) { this.x /= n; this.y /= n; return this; }
+    mag() { return Math.sqrt(this.x * this.x + this.y * this.y); }
+    setMag(n) { return this.norm().mult(n); }
+    norm() { const m = this.mag(); if (m !== 0) this.div(m); return this; }
+    limit(max) { if (this.mag() > max) this.setMag(max); return this; }
+    static dist(v1, v2) { return Math.sqrt((v1.x - v2.x)**2 + (v1.y - v2.y)**2); }
+  }
+
+  class Boid {
+    constructor(x, y) {
+      this.pos = new Vector(x, y);
+      this.vel = new Vector((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+      this.acc = new Vector(0, 0);
+      this.maxSpeed = 3.5;
+      this.maxForce = 0.12;
+    }
+
+    update() {
+      this.vel.add(this.acc);
+      this.vel.limit(this.maxSpeed);
+      this.pos.add(this.vel);
+      this.acc.mult(0);
+
+      if (this.pos.x < 10) this.acc.x += 0.5;
+      if (this.pos.x > canvas.width - 10) this.acc.x -= 0.5;
+      if (this.pos.y < 10) this.acc.y += 0.5;
+      if (this.pos.y > canvas.height - 10) this.acc.y -= 0.5;
+    }
+
+    applyForce(force) {
+      this.acc.add(force);
+    }
+
+    flock(boids, mousePos, isAttract) {
+      let sep = this.separate(boids).mult(1.5);
+      let ali = this.align(boids).mult(1.0);
+      let coh = this.cohere(boids).mult(1.0);
+
+      this.applyForce(sep);
+      this.applyForce(ali);
+      this.applyForce(coh);
+
+      if (mousePos.x !== null) {
+        let d = Vector.dist(this.pos, mousePos);
+        if (d < 160) {
+          let seek = new Vector(mousePos.x - this.pos.x, mousePos.y - this.pos.y);
+          seek.setMag(this.maxSpeed);
+          let steer = new Vector(seek.x - this.vel.x, seek.y - this.vel.y);
+          steer.limit(this.maxForce * 2.5);
+
+          if (!isAttract) steer.mult(-1.5);
+          this.applyForce(steer);
+        }
+      }
+    }
+
+    separate(boids) {
+      let steering = new Vector();
+      let total = 0;
+      for (let other of boids) {
+        let d = Vector.dist(this.pos, other.pos);
+        if (other !== this && d < 25) {
+          let diff = new Vector(this.pos.x - other.pos.x, this.pos.y - other.pos.y);
+          diff.div(d);
+          steering.add(diff);
+          total++;
+        }
+      }
+      if (total > 0) steering.div(total).setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+      return steering;
+    }
+
+    align(boids) {
+      let steering = new Vector();
+      let total = 0;
+      for (let other of boids) {
+        let d = Vector.dist(this.pos, other.pos);
+        if (other !== this && d < 50) {
+          steering.add(other.vel);
+          total++;
+        }
+      }
+      if (total > 0) steering.div(total).setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+      return steering;
+    }
+
+    cohere(boids) {
+      let steering = new Vector();
+      let total = 0;
+      for (let other of boids) {
+        let d = Vector.dist(this.pos, other.pos);
+        if (other !== this && d < 50) {
+          steering.add(other.pos);
+          total++;
+        }
+      }
+      if (total > 0) {
+        steering.div(total);
+        let desired = new Vector(steering.x - this.pos.x, steering.y - this.pos.y);
+        desired.setMag(this.maxSpeed);
+        steering = new Vector(desired.x - this.vel.x, desired.y - this.vel.y).limit(this.maxForce);
+      }
+      return steering;
+    }
+
+    draw() {
+      let angle = Math.atan2(this.vel.y, this.vel.x);
+      ctx.save();
+      ctx.translate(this.pos.x, this.pos.y);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(-6, -4);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-6, 4);
+      ctx.closePath();
+
+      ctx.fillStyle = '#34d399';
+      ctx.shadowColor = '#10b981';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const boids = [];
+  for (let i = 0; i < 120; i++) {
+    boids.push(new Boid(Math.random() * canvas.width, Math.random() * canvas.height));
+  }
+
+  let mousePos = { x: null, y: null };
+  let isAttractMode = true;
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    mousePos.x = e.clientX - rect.left;
+    mousePos.y = e.clientY - rect.top;
+  });
+
+  container.addEventListener('mouseleave', () => {
+    mousePos.x = null;
+    mousePos.y = null;
+  });
+
+  function animate() {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.25)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let boid of boids) {
+      boid.flock(boids, mousePos, isAttractMode);
+      boid.update();
+      boid.draw();
+    }
+
+    if (mousePos.x !== null) {
+      ctx.beginPath();
+      ctx.arc(mousePos.x, mousePos.y, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = isAttractMode ? '#38bdf8' : '#f87171';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  window.toggleSwarmMode = function() {
+    isAttractMode = !isAttractMode;
+    const modeEl = document.getElementById('swarmMode');
+    if (isAttractMode) {
+      modeEl.innerText = '食物吸引';
+      modeEl.style.color = '#38bdf8';
+    } else {
+      modeEl.innerText = '天敌驱散';
+      modeEl.style.color = '#f87171';
+    }
+  };
+})();
+</script>
