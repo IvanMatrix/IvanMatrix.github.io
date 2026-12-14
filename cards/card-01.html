@@ -1,0 +1,1221 @@
+<!-- ==========================================
+ PERSONAL UNIVERSE — BLOGGER EDITION
+ CONTAINED PARTICLE EARTH
+ Cursor-Locked Ripple / Responsive
+========================================== -->
+
+<div id="pb-earth-world">
+  <div id="pb-earth-stage"></div>
+
+  <div id="pb-earth-loading">
+    <span>FORMING PARTICLE FIELD...</span>
+  </div>
+
+  <div class="pb-earth-ui">
+    <div class="pb-earth-top">
+      <div class="pb-earth-brand">
+        <span>●</span> PERSONAL UNIVERSE
+      </div>
+      <div class="pb-earth-meta">
+        INTERACTIVE GLOBE / 01<br>
+        <b>MOVE POINTER TO DISTURB THE FIELD</b>
+      </div>
+    </div>
+
+    <div class="pb-earth-bottom">
+      <div>DRAG TO ROTATE · SCROLL TO ZOOM</div>
+      <div>PARTICLE SYSTEM / ONLINE</div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ===== BLOGGER CONTAINER ===== */
+
+#pb-earth-world,
+#pb-earth-world * {
+  box-sizing: border-box;
+}
+
+#pb-earth-world {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  height: 700px;
+
+  margin: 20px 0;
+  padding: 0;
+
+  overflow: hidden;
+  background: #030711;
+  color: #dcecff;
+
+  font-family: Inter, ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+
+  isolation: isolate;
+  contain: layout paint;
+}
+
+#pb-earth-stage {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+#pb-earth-stage canvas {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+
+  touch-action: none;
+  outline: none;
+}
+
+#pb-earth-world img,
+#pb-earth-world canvas {
+  max-width: 100%;
+}
+
+/* ===== LOADING ===== */
+
+#pb-earth-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+
+  display: grid;
+  place-items: center;
+
+  background: #030711;
+  color: #75dfff;
+
+  font: 10px ui-monospace, monospace;
+  letter-spacing: .2em;
+
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+
+#pb-earth-loading.pb-earth-done {
+  opacity: 0;
+}
+
+/* ===== OVERLAY UI ===== */
+
+.pb-earth-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  padding: clamp(18px, 3vw, 42px);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  pointer-events: none;
+}
+
+.pb-earth-top,
+.pb-earth-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.pb-earth-brand {
+  font-size: 11px;
+  letter-spacing: .28em;
+  color: #d8eaff;
+  font-weight: 600;
+}
+
+.pb-earth-brand span {
+  color: #69d9ff;
+}
+
+.pb-earth-meta {
+  text-align: right;
+
+  font: 9px/1.8 ui-monospace, monospace;
+  letter-spacing: .16em;
+
+  color: #7894b4;
+}
+
+.pb-earth-meta b {
+  color: #76e5ff;
+  font-weight: 400;
+}
+
+/* ===== CENTER TEXT ===== */
+
+.pb-earth-center {
+  position: absolute;
+
+  left: clamp(18px, 5vw, 70px);
+  bottom: clamp(78px, 13vh, 130px);
+
+  max-width: 230px;
+}
+
+.pb-earth-eyebrow {
+  font: 9px ui-monospace, monospace;
+  letter-spacing: .25em;
+  color: #67d8ff;
+}
+
+.pb-earth-center h1 {
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 400;
+  letter-spacing: .12em;
+
+  margin: 12px 0 8px;
+
+  color: #e8f4ff;
+  line-height: 1.2;
+}
+
+.pb-earth-sub {
+  font-size: 11px;
+  line-height: 1.8;
+
+  color: #8098b6;
+  max-width: 210px;
+}
+
+/* ===== BOTTOM TEXT ===== */
+
+.pb-earth-bottom {
+  font: 9px/1.8 ui-monospace, monospace;
+  letter-spacing: .16em;
+  color: #8aa6c4;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 650px) {
+  #pb-earth-world {
+    height: 650px;
+  }
+
+  .pb-earth-center {
+    bottom: 75px;
+  }
+
+  .pb-earth-meta {
+    font-size: 8px;
+  }
+
+  .pb-earth-brand {
+    font-size: 9px;
+  }
+
+  .pb-earth-sub {
+    max-width: 175px;
+  }
+
+  .pb-earth-bottom {
+    font-size: 7px;
+    letter-spacing: .08em;
+  }
+}
+
+@media (max-width: 380px) {
+  .pb-earth-ui {
+    padding: 16px;
+  }
+
+  .pb-earth-meta {
+    font-size: 7px;
+    letter-spacing: .08em;
+  }
+
+  .pb-earth-bottom {
+    font-size: 6px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const root = document.getElementById("pb-earth-world");
+
+  if (!root || root.dataset.initialized === "true") return;
+  root.dataset.initialized = "true";
+
+  const host = root.querySelector("#pb-earth-stage");
+  const loading = root.querySelector("#pb-earth-loading");
+
+  let renderer;
+  let resizeObserver;
+
+  async function startEarth() {
+    try {
+      const THREE = await import(
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      );
+
+      if (!root.isConnected) return;
+
+      // ===== SCENE =====
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x030711);
+
+      const camera = new THREE.PerspectiveCamera(
+        36, 1, 0.1, 100
+      );
+
+      camera.position.set(0, 0, 6.4);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false
+      });
+
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 2)
+      );
+
+      renderer.setSize(host.clientWidth, host.clientHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      host.appendChild(renderer.domElement);
+
+      // ===== PARTICLE GLOBE =====
+
+      const globe = new THREE.Group();
+      scene.add(globe);
+
+      const count = 26000;
+
+      const positions = new Float32Array(count * 3);
+      const seeds = new Float32Array(count);
+
+      const golden = Math.PI * (3 - Math.sqrt(5));
+
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const theta = golden * i;
+
+        positions[i * 3] = Math.cos(theta) * r;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = Math.sin(theta) * r;
+
+        seeds[i] = Math.random();
+      }
+
+      const geo = new THREE.BufferGeometry();
+
+      geo.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions, 3)
+      );
+
+      geo.setAttribute(
+        "aSeed",
+        new THREE.BufferAttribute(seeds, 1)
+      );
+
+      // ===== SOFT INTERACTION =====
+
+      const uniforms = {
+        uMouse: {
+          value: new THREE.Vector3(10, 10, 10)
+        },
+
+        uActive: { value: 0 },
+        uTime: { value: 0 },
+
+        uRadius: { value: 0.09 },
+        uForce: { value: 0.065 },
+
+        uPixelRatio: {
+          value: renderer.getPixelRatio()
+        }
+      };
+
+      // ===== PARTICLE SHADERS =====
+
+      const material = new THREE.ShaderMaterial({
+        uniforms: uniforms,
+
+        vertexShader: `
+          attribute float aSeed;
+
+          uniform vec3 uMouse;
+          uniform float uActive;
+          uniform float uTime;
+          uniform float uRadius;
+          uniform float uForce;
+          uniform float uPixelRatio;
+
+          varying float vAlpha;
+          varying float vSeed;
+
+          void main() {
+            vec3 p = position;
+
+            float d = distance(p, uMouse);
+
+            vec3 away = normalize(
+              p - uMouse + vec3(0.0001)
+            );
+
+            float fall = exp(
+              -pow(d / uRadius, 2.0)
+            ) * uActive;
+
+            float ripple =
+              sin(d * 48.0 - uTime * 4.0)
+              * 0.004 * fall;
+
+            p += away * (fall * (uForce + ripple));
+
+            p += normalize(position)
+              * sin(uTime * 0.55 + aSeed * 6.283)
+              * 0.003;
+
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+
+            gl_Position = projectionMatrix * mv;
+
+            gl_PointSize =
+              (1.35 + aSeed * 1.6)
+              * uPixelRatio
+              * (5.0 / -mv.z);
+
+            vAlpha = 0.52 + aSeed * 0.48;
+            vSeed = aSeed;
+          }
+        `,
+
+        fragmentShader: `
+          varying float vAlpha;
+          varying float vSeed;
+
+          void main() {
+            vec2 q = gl_PointCoord - 0.5;
+            float d = length(q);
+
+            if (d > 0.5) discard;
+
+            float core = smoothstep(0.5, 0.04, d);
+            float halo = exp(-d * 12.0) * 0.35;
+
+            vec3 c = mix(
+              vec3(0.12, 0.48, 0.92),
+              vec3(0.38, 0.91, 1.0),
+              vSeed
+            );
+
+            gl_FragColor = vec4(
+              c,
+              (core * 0.8 + halo) * vAlpha
+            );
+          }
+        `,
+
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const points = new THREE.Points(geo, material);
+      globe.add(points);
+
+      // Hide the original uniform-sphere particle layer.
+      // The separate GeoJSON-derived landParticles layer remains visible,
+      // so particles appear only on continents and the oceans stay clean.
+      points.visible = false;
+
+      // ===== REAL WORLD MAP OVERLAY =====
+      // Load a single GeoJSON file (no TopoJSON conversion dependency).
+      async function addWorldMap() {
+        const mapSources = [
+          "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
+          "https://datahub.io/core/geo-boundaries-world-110m/_r/-/countries.geojson"
+        ];
+
+        let worldData = null;
+        let lastError = null;
+
+        for (const url of mapSources) {
+          try {
+            const response = await fetch(url, { mode: "cors", cache: "force-cache" });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            worldData = await response.json();
+            if (!worldData || !Array.isArray(worldData.features)) {
+              throw new Error("Invalid GeoJSON FeatureCollection");
+            }
+            break;
+          } catch (error) {
+            lastError = error;
+            console.warn("World map source failed:", url, error);
+          }
+        }
+
+        if (!worldData) throw lastError || new Error("No world map data source available");
+
+        const mapCanvas = document.createElement("canvas");
+        const mapWidth = 4096;
+        const mapHeight = 2048;
+        mapCanvas.width = mapWidth;
+        mapCanvas.height = mapHeight;
+        const ctx = mapCanvas.getContext("2d");
+
+        // Standard geographic orientation: west longitudes on the left,
+        // east longitudes on the right, with the North Pole at the top.
+        // The previous formula mirrored longitude and made the world map backwards.
+        function projectCoordinate(coord) {
+          const lon = coord[0];
+          const lat = Math.max(-89.999, Math.min(89.999, coord[1]));
+          return [((lon + 180) / 360) * mapWidth, ((90 - lat) / 180) * mapHeight];
+        }
+
+        function traceRing(ring) {
+          if (!ring || ring.length < 2) return;
+          const first = projectCoordinate(ring[0]);
+          ctx.moveTo(first[0], first[1]);
+          for (let i = 1; i < ring.length; i++) {
+            const point = projectCoordinate(ring[i]);
+            ctx.lineTo(point[0], point[1]);
+          }
+          ctx.closePath();
+        }
+
+        function drawPolygon(rings) {
+          ctx.beginPath();
+          rings.forEach(traceRing);
+          // Even-odd fill keeps lakes and holes transparent.
+          ctx.fill("evenodd");
+          ctx.stroke();
+        }
+
+        // Strong, visible land tint, followed by a bright border and soft glow.
+        ctx.fillStyle = "rgba(10, 104, 158, 0.48)";
+        ctx.strokeStyle = "rgba(53, 220, 255, 0.24)";
+        ctx.lineWidth = 8;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        worldData.features.forEach(feature => {
+          const geometry = feature && feature.geometry;
+          if (!geometry) return;
+          const polygons = geometry.type === "Polygon"
+            ? [geometry.coordinates]
+            : geometry.type === "MultiPolygon"
+              ? geometry.coordinates
+              : [];
+          polygons.forEach(drawPolygon);
+        });
+
+        // Crisp national borders on top of the glow.
+        ctx.strokeStyle = "rgba(116, 244, 255, 0.98)";
+        ctx.lineWidth = 2.2;
+        worldData.features.forEach(feature => {
+          const geometry = feature && feature.geometry;
+          if (!geometry) return;
+          const polygons = geometry.type === "Polygon"
+            ? [geometry.coordinates]
+            : geometry.type === "MultiPolygon"
+              ? geometry.coordinates
+              : [];
+          polygons.forEach(polygon => {
+            ctx.beginPath();
+            polygon.forEach(traceRing);
+            ctx.stroke();
+          });
+        });
+
+        // ===== EXTRA COASTLINE HIGHLIGHT =====
+        // Give the outer land silhouettes a brighter cyan edge, separate
+        // from the finer national borders drawn above.
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(82, 232, 255, 0.92)";
+        ctx.lineWidth = 5.2;
+        ctx.shadowColor = "rgba(42, 205, 255, 0.95)";
+        ctx.shadowBlur = 20;
+
+        worldData.features.forEach(feature => {
+          const geometry = feature && feature.geometry;
+          if (!geometry) return;
+          const polygons = geometry.type === "Polygon"
+            ? [geometry.coordinates]
+            : geometry.type === "MultiPolygon"
+              ? geometry.coordinates
+              : [];
+          polygons.forEach(polygon => {
+            if (!polygon || !polygon[0]) return;
+            ctx.beginPath();
+            traceRing(polygon[0]);
+            ctx.stroke();
+          });
+        });
+
+        // A narrow, crisp highlight keeps the coastline readable.
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(178, 250, 255, 0.98)";
+        ctx.lineWidth = 2.4;
+        worldData.features.forEach(feature => {
+          const geometry = feature && feature.geometry;
+          if (!geometry) return;
+          const polygons = geometry.type === "Polygon"
+            ? [geometry.coordinates]
+            : geometry.type === "MultiPolygon"
+              ? geometry.coordinates
+              : [];
+          polygons.forEach(polygon => {
+            if (!polygon || !polygon[0]) return;
+            ctx.beginPath();
+            traceRing(polygon[0]);
+            ctx.stroke();
+          });
+        });
+        ctx.restore();
+
+        // ===== TURN THE LAND MASK INTO BRIGHT SURFACE PARTICLES =====
+        // Sample the GeoJSON-rendered canvas and place a glowing point
+        // on the sphere for every land pixel. No flat map texture is used.
+        const image = ctx.getImageData(0, 0, mapWidth, mapHeight);
+        const pixels = image.data;
+        const landPositions = [];
+        const landSeeds = [];
+        // A second, finer particle layer is reserved for the coastlines.
+        const coastPositions = [];
+        const coastSeeds = [];
+
+        // Sample directly in spherical coordinates instead of using a
+        // fixed rectangular pixel stride. This creates visible latitude
+        // rows and longitude-aligned columns on the globe.
+        const angularStep = 0.95; // degrees; slightly denser overall land particles
+        const latitudeStep = angularStep;
+        const particleRadius = 1.026;
+
+        for (let latDeg = -89.0; latDeg <= 89.0; latDeg += latitudeStep) {
+          const latitude = THREE.MathUtils.degToRad(latDeg);
+          const cosLat = Math.max(Math.cos(latitude), 0.035);
+
+          // Longitude spacing expands toward the poles so the physical
+          // distance between neighboring particles stays approximately even.
+          const longitudeStep = Math.min(angularStep / cosLat, 18.0);
+          const rowIndex = Math.round((latDeg + 89.0) / latitudeStep);
+          const rowOffset = (rowIndex % 2) * longitudeStep * 0.5;
+
+          for (let lonDeg = -180.0 + rowOffset;
+               lonDeg < 180.0;
+               lonDeg += longitudeStep) {
+            const lon = ((lonDeg + 180.0) % 360.0 + 360.0) % 360.0;
+            const px = Math.min(
+              mapWidth - 1,
+              Math.max(0, Math.round((lon / 360.0) * mapWidth))
+            );
+            const py = Math.min(
+              mapHeight - 1,
+              Math.max(0, Math.round(((90.0 - latDeg) / 180.0) * mapHeight))
+            );
+            const index = (py * mapWidth + px) * 4;
+
+            // Keep particles only where the GeoJSON land mask is opaque.
+            if (pixels[index + 3] < 35) continue;
+
+            const phi = THREE.MathUtils.degToRad(lonDeg + 180.0);
+            landPositions.push(
+              -Math.cos(phi) * cosLat * particleRadius,
+              Math.sin(latitude) * particleRadius,
+              Math.sin(phi) * cosLat * particleRadius
+            );
+            landSeeds.push(Math.random());
+          }
+        }
+
+        // Fine coastline pass: sample much more tightly than the interior
+        // and keep only land samples that touch transparent ocean pixels.
+        // This makes the continental silhouettes read as a denser particle rim.
+        const coastStep = 0.34; // degrees; slightly denser coastline particles
+        const coastRadius = 1.031;
+        for (let latDeg = -88.8; latDeg <= 88.8; latDeg += coastStep) {
+          const latitude = THREE.MathUtils.degToRad(latDeg);
+          const cosLat = Math.cos(latitude);
+          if (cosLat < 0.025) continue;
+          const longitudeStep = coastStep / cosLat;
+          for (let lonDeg = -180.0; lonDeg < 180.0; lonDeg += longitudeStep) {
+            const lon = ((lonDeg + 180.0) % 360.0 + 360.0) % 360.0;
+            const px = Math.min(mapWidth - 2, Math.max(1, Math.round((lon / 360.0) * mapWidth)));
+            const py = Math.min(mapHeight - 2, Math.max(1, Math.round(((90.0 - latDeg) / 180.0) * mapHeight)));
+            const index = (py * mapWidth + px) * 4;
+            if (pixels[index + 3] < 35) continue;
+
+            // A nearby transparent pixel marks the land/ocean boundary.
+            const offsets = [-3, 3, -3 * mapWidth, 3 * mapWidth];
+            let isCoast = false;
+            for (let k = 0; k < offsets.length; k++) {
+              if (pixels[index + offsets[k] * 4 + 3] < 35) {
+                isCoast = true;
+                break;
+              }
+            }
+            if (!isCoast) continue;
+
+            const phi = THREE.MathUtils.degToRad(lonDeg + 180.0);
+            coastPositions.push(
+              -Math.cos(phi) * cosLat * coastRadius,
+              Math.sin(latitude) * coastRadius,
+              Math.sin(phi) * cosLat * coastRadius
+            );
+            coastSeeds.push(Math.random());
+          }
+        }
+
+        const landGeometry = new THREE.BufferGeometry();
+        landGeometry.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(landPositions, 3)
+        );
+        landGeometry.setAttribute(
+          "aSeed",
+          new THREE.Float32BufferAttribute(landSeeds, 1)
+        );
+
+        const landMaterial = new THREE.ShaderMaterial({
+          // Share the exact cursor/ripple uniforms with the main globe.
+          // This makes every land particle react to the same surface wave.
+          uniforms: {
+            uTime: uniforms.uTime,
+            uPixelRatio: uniforms.uPixelRatio,
+            uMouse: uniforms.uMouse,
+            uActive: uniforms.uActive,
+            uRadius: uniforms.uRadius,
+            uForce: uniforms.uForce
+          },
+          vertexShader: `
+            attribute float aSeed;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            uniform vec3 uMouse;
+            uniform float uActive;
+            uniform float uRadius;
+            uniform float uForce;
+            varying float vSeed;
+            varying float vPulse;
+            varying float vRipple;
+
+            void main() {
+              vec3 p = position;
+              vec3 surfacePoint = normalize(position);
+              vec3 cursorPoint = normalize(uMouse);
+              float d = distance(surfacePoint, cursorPoint);
+              vec3 away = normalize(surfacePoint - cursorPoint + vec3(0.0001));
+
+              float fall = exp(-pow(d / uRadius, 2.0)) * uActive;
+              float wave = sin(d * 48.0 - uTime * 4.0) * 0.004;
+              float displacement = fall * (uForce + wave);
+              p += away * displacement;
+
+              vSeed = aSeed;
+              vRipple = fall;
+              vPulse = (0.86 + 0.14 * sin(uTime * 1.35 + aSeed * 18.0))
+                + fall * 0.48;
+
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_Position = projectionMatrix * mv;
+              gl_PointSize = (2.3 + aSeed * 2.1 + fall * 2.0)
+                * uPixelRatio * (5.0 / -mv.z);
+            }
+          `,
+          fragmentShader: `
+            varying float vSeed;
+            varying float vPulse;
+            varying float vRipple;
+            void main() {
+              vec2 p = gl_PointCoord - 0.5;
+              float d = length(p);
+              if (d > 0.5) discard;
+              float core = smoothstep(0.30, 0.02, d);
+              float glow = exp(-d * 9.0) * 0.92;
+              vec3 cyan = vec3(0.16, 0.82, 1.0);
+              vec3 ice  = vec3(0.78, 1.0, 1.0);
+              vec3 color = mix(cyan, ice, smoothstep(0.25, 0.95, vSeed));
+              // A passing ripple briefly brightens even the darker land points.
+              color = mix(color, vec3(0.86, 0.99, 1.0), vRipple * 0.88);
+              float alpha = min((core * 1.0 + glow) * vPulse, 1.0);
+              gl_FragColor = vec4(color, alpha);
+            }
+          `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const landParticles = new THREE.Points(landGeometry, landMaterial);
+        landParticles.renderOrder = 3;
+        globe.add(landParticles);
+
+        // ===== DENSE, BRIGHT COASTLINE PARTICLES =====
+        const coastGeometry = new THREE.BufferGeometry();
+        coastGeometry.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(coastPositions, 3)
+        );
+        coastGeometry.setAttribute(
+          "aSeed",
+          new THREE.Float32BufferAttribute(coastSeeds, 1)
+        );
+        const coastMaterial = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: uniforms.uTime,
+            uPixelRatio: uniforms.uPixelRatio,
+            uMouse: uniforms.uMouse,
+            uActive: uniforms.uActive,
+            uRadius: uniforms.uRadius,
+            uForce: uniforms.uForce
+          },
+          vertexShader: `
+            attribute float aSeed;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            uniform vec3 uMouse;
+            uniform float uActive;
+            uniform float uRadius;
+            uniform float uForce;
+            varying float vSeed;
+            varying float vPulse;
+            void main() {
+              vec3 p = position;
+              vec3 surfacePoint = normalize(position);
+              vec3 cursorPoint = normalize(uMouse);
+              float d = distance(surfacePoint, cursorPoint);
+              float fall = exp(-pow(d / uRadius, 2.0)) * uActive;
+              vec3 away = normalize(surfacePoint - cursorPoint + vec3(0.0001));
+              p += away * fall * (uForce + sin(d * 48.0 - uTime * 4.0) * 0.004);
+              vSeed = aSeed;
+              vPulse = 0.92 + 0.08 * sin(uTime * 1.7 + aSeed * 22.0) + fall * 0.35;
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_Position = projectionMatrix * mv;
+              gl_PointSize = (3.0 + aSeed * 2.2 + fall * 2.0)
+                * uPixelRatio * (5.0 / -mv.z);
+            }
+          `,
+          fragmentShader: `
+            varying float vSeed;
+            varying float vPulse;
+            void main() {
+              vec2 q = gl_PointCoord - 0.5;
+              float d = length(q);
+              if (d > 0.5) discard;
+              float core = smoothstep(0.34, 0.02, d);
+              float halo = exp(-d * 7.0) * 1.15;
+              vec3 color = mix(vec3(0.24, 0.86, 1.0), vec3(0.88, 1.0, 1.0), vSeed);
+              float alpha = min((core * 1.15 + halo) * vPulse, 1.0);
+              gl_FragColor = vec4(color, alpha);
+            }
+          `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const coastParticles = new THREE.Points(coastGeometry, coastMaterial);
+        coastParticles.renderOrder = 4;
+        globe.add(coastParticles);
+        globe.userData.coastMaterial = coastMaterial;
+        console.info("Coastline highlight particles created:", coastPositions.length / 3);
+
+        // Keep a reference so the land particles can gently shimmer each frame.
+        globe.userData.landMaterial = landMaterial;
+        globe.userData.landParticleCount = landPositions.length / 3;
+        console.info("World land particles created:", landPositions.length / 3);
+
+        // Fade the loading layer only after the actual map is on the globe.
+        if (loading && loading.isConnected) {
+          loading.classList.add("pb-earth-done");
+          setTimeout(() => { if (loading.parentNode) loading.remove(); }, 650);
+        }
+        console.info("World map rendered:", worldData.features.length, "features");
+      }
+
+      addWorldMap().catch(error => {
+        console.error("World map could not be rendered:", error);
+        if (loading && loading.isConnected) {
+          loading.innerHTML = "<span>WORLD MAP COULD NOT LOAD — CHECK NETWORK / CDN ACCESS</span>";
+          loading.style.opacity = "1";
+        }
+      });
+
+      // ===== INNER GLOBE =====
+
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.982, 64, 64),
+
+        new THREE.MeshBasicMaterial({
+          color: 0x071b34,
+          transparent: true,
+          opacity: 0.32,
+          side: THREE.BackSide
+        })
+      );
+
+      globe.add(core);
+
+      // ===== WIREFRAME GRID REMOVED =====
+
+      // ===== ORBITAL TRACES REMOVED =====
+
+      // ===== STAR FIELD =====
+
+      const starCount = 1800;
+
+      const starPos = new Float32Array(starCount * 3);
+      const starCol = new Float32Array(starCount * 3);
+
+      for (let i = 0; i < starCount; i++) {
+        const rad = THREE.MathUtils.randFloat(9, 28);
+        const a = Math.random() * Math.PI * 2;
+        const z = THREE.MathUtils.randFloatSpread(2);
+        const q = Math.sqrt(1 - z * z);
+
+        starPos[i * 3] = rad * q * Math.cos(a);
+        starPos[i * 3 + 1] = rad * z;
+        starPos[i * 3 + 2] = rad * q * Math.sin(a);
+
+        const k = Math.random();
+
+        starCol[i * 3] = 0.35 + k * 0.35;
+        starCol[i * 3 + 1] = 0.55 + k * 0.35;
+        starCol[i * 3 + 2] = 0.75 + k * 0.25;
+      }
+
+      const sg = new THREE.BufferGeometry();
+
+      sg.setAttribute(
+        "position",
+        new THREE.BufferAttribute(starPos, 3)
+      );
+
+      sg.setAttribute(
+        "color",
+        new THREE.BufferAttribute(starCol, 3)
+      );
+
+      const starMat = new THREE.PointsMaterial({
+        size: 0.025,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        sizeAttenuation: true
+      });
+
+      const stars = new THREE.Points(sg, starMat);
+      scene.add(stars);
+
+      // ===== ATMOSPHERIC RIM =====
+
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.055, 64, 64),
+
+        new THREE.ShaderMaterial({
+          vertexShader: `
+            varying vec3 n;
+            varying vec3 v;
+
+            void main() {
+              n = normalize(normalMatrix * normal);
+
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+
+              v = -mv.xyz;
+
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+
+          fragmentShader: `
+            varying vec3 n;
+            varying vec3 v;
+
+            void main() {
+              float f = pow(
+                1.0 - max(
+                  dot(normalize(n), normalize(v)),
+                  0.0
+                ),
+                2.3
+              );
+
+              gl_FragColor = vec4(
+                0.10, 0.52, 0.95, f * 0.24
+              );
+            }
+          `,
+
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+      );
+
+      globe.add(atmosphere);
+
+      // ===== POINTER INTERACTION =====
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2(10, 10);
+
+      const sphere = new THREE.Sphere(
+        new THREE.Vector3(0, 0, 0), 1.0
+      );
+
+      const hit = new THREE.Vector3();
+
+      let active = 0;
+      let drag = false;
+      let pointerInside = false;
+
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      let lastX = 0;
+      let lastY = 0;
+
+      let vx = 0;
+      let vy = 0;
+
+      let zoom = 6.4;
+
+      const canvas = renderer.domElement;
+
+      // Recalculate the cursor ray against
+      // the globe's current rotation.
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) return;
+
+        pointer.x =
+          ((clientX - rect.left) / rect.width) * 2 - 1;
+
+        pointer.y =
+          -((clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+
+        globe.updateMatrixWorld(true);
+
+        const inv = new THREE.Matrix4()
+          .copy(globe.matrixWorld)
+          .invert();
+
+        const ray = raycaster.ray.clone().applyMatrix4(inv);
+
+        if (ray.intersectSphere(sphere, hit)) {
+          uniforms.uMouse.value.copy(hit).normalize();
+          active = 1;
+        } else {
+          active = 0;
+        }
+      }
+
+      canvas.addEventListener("pointermove", e => {
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        pointerInside = true;
+
+        if (!drag) {
+          updatePointer(lastPointerX, lastPointerY);
+        }
+
+        if (drag) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+
+          globe.rotation.y += dx * 0.0045;
+
+          globe.rotation.x = THREE.MathUtils.clamp(
+            globe.rotation.x + dy * 0.0035,
+            -0.65,
+            0.65
+          );
+
+          vx = dx * 0.00055;
+          vy = dy * 0.00045;
+
+          lastX = e.clientX;
+          lastY = e.clientY;
+        }
+      });
+
+      canvas.addEventListener("pointerdown", e => {
+        drag = true;
+
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        pointerInside = true;
+
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      function endDrag() {
+        drag = false;
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+      canvas.addEventListener("lostpointercapture", endDrag);
+
+      canvas.addEventListener("pointerleave", () => {
+        if (!drag) {
+          pointerInside = false;
+          active = 0;
+        }
+      });
+
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+
+        zoom = THREE.MathUtils.clamp(
+          zoom + e.deltaY * 0.003,
+          4.2,
+          9
+        );
+
+        camera.position.z = zoom;
+      }, { passive: false });
+
+      // ===== RESIZE =====
+
+      function resize() {
+        if (!root.isConnected) return;
+
+        const width = host.clientWidth;
+        const height = host.clientHeight;
+
+        if (!width || !height) return;
+
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+
+        renderer.setPixelRatio(
+          Math.min(window.devicePixelRatio || 1, 2)
+        );
+
+        renderer.setSize(width, height);
+
+        uniforms.uPixelRatio.value = renderer.getPixelRatio();
+
+        // Recalculate cursor position after layout changes.
+        if (pointerInside) {
+          updatePointer(lastPointerX, lastPointerY);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(host);
+      }
+
+      // ===== ANIMATION =====
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        if (!root.isConnected) {
+          if (resizeObserver) resizeObserver.disconnect();
+          renderer.dispose();
+          return;
+        }
+
+        const delta = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        uniforms.uTime.value = t;
+        if (globe.userData.landMaterial) {
+          globe.userData.landMaterial.uniforms.uTime.value = t;
+          globe.userData.landMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+        }
+        if (globe.userData.coastMaterial) {
+          globe.userData.coastMaterial.uniforms.uTime.value = t;
+          globe.userData.coastMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+        }
+
+        if (!drag) {
+          globe.rotation.y += 0.00115;
+          globe.rotation.y += vx;
+
+          globe.rotation.x = THREE.MathUtils.clamp(
+            globe.rotation.x + vy,
+            -0.65,
+            0.65
+          );
+
+          vx *= 0.94;
+          vy *= 0.94;
+        }
+
+        // Keep ripple attached to cursor position
+        // after every rotation update.
+        if (pointerInside) {
+          updatePointer(lastPointerX, lastPointerY);
+        }
+
+        uniforms.uActive.value = THREE.MathUtils.damp(
+          uniforms.uActive.value,
+          active,
+          5,
+          delta
+        );
+
+        stars.rotation.y = t * 0.00045;
+
+        renderer.render(scene, camera);
+      }
+
+      resize();
+      animate();
+
+      // Loading overlay is removed by addWorldMap() only after
+      // the world map texture has successfully rendered.
+
+    } catch (error) {
+      console.error(
+        "Particle Earth initialization failed:",
+        error
+      );
+
+      loading.innerHTML =
+        "<span>UNABLE TO LOAD PARTICLE FIELD — PLEASE REFRESH</span>";
+    }
+  }
+
+  startEarth();
+
+})();
+</script>
+
+<!-- END PERSONAL UNIVERSE -->
