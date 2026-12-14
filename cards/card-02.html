@@ -103,6 +103,9 @@ function answer(raw) {
  if (includesAny(s, ['哈', '嘿', '嘎', '哼']))
   return '有趣';
 
+ if (includesAny(s, ['不错']))
+  return '没毛病！';
+
  if (includesAny(s, ['你喜欢', '你最喜欢']))
   return '我喜欢言简意赅地聊天,能尽可能的用几句话诚实地介绍完我的人格,最好.';
 
