@@ -1,0 +1,174 @@
+<!-- 1. 博文容器卡片 -->
+<div id="fluid-card" style="
+  position: relative;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 35px 40px;
+  background: #030712; /* 极深夜空底色 */
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #f3f4f6;
+  line-height: 1.8;
+">
+
+  <!-- 2. 流体烟雾 Canvas 画布 -->
+  <canvas id="fluid-canvas" style="
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  "></canvas>
+
+  <!-- 3. 文字内容层 -->
+  <div style="position: relative; z-index: 1;">
+    <h2 style="margin-top: 0; color: #a855f7; font-size: 1.8rem; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 10px rgba(168, 85, 247, 0.4);">
+      <span style="display:inline-block; width:10px; height:10px; background:#a855f7; border-radius:50%; box-shadow:0 0 12px #a855f7;"></span>
+      3D 流体与烟雾跟随
+    </h2>
+    
+    <p>试着在卡片内滑动鼠标：光标所过之处会拖出优雅的霓虹流体烟雾。烟雾会向周围涡旋扩散、卷曲并自然羽化。</p >
+
+    <!-- 原生 HTML/CSS 排版数学公式 -->
+    <div style="
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid #374151;
+      border-left: 4px solid #a855f7;
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    ">
+      🌌 <strong>流体力学 Navier-Stokes 拟合公式：</strong>
+      
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-family: 'Cambria Math', 'Times New Roman', serif;">
+        <div style="font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>1. 动量守恒方程：</span>
+          <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1;">
+            <span style="border-bottom: 1px solid #e5e7eb; padding: 0 2px;">∂<span style="color: #c084fc; font-style: italic;">u⃗</span></span>
+            <span style="padding: 0 2px;">∂<span style="font-style: italic;">t</span></span>
+          </span>
+          <span>+ (<span style="color: #c084fc; font-style: italic;">u⃗</span> · ∇)<span style="color: #c084fc; font-style: italic;">u⃗</span> = -</span>
+          <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1;">
+            <span style="border-bottom: 1px solid #e5e7eb; padding: 0 2px;">1</span>
+            <span style="padding: 0 2px; font-style: italic;">ρ</span>
+          </span>
+          <span>∇<span style="font-style: italic;">p</span> + <span style="font-style: italic;">ν</span>∇<sup>2</sup><span style="color: #c084fc; font-style: italic;">u⃗</span></span>
+        </div>
+      </div>
+    </div>
+
+    <p>适合用于 WebGL 渲染、三维物理模拟、高端科技视觉或极客主题相关的博文背景展示。</p >
+  </div>
+</div>
+
+<!-- 4. 流体烟雾核心模拟算法 -->
+<script>
+(function() {
+  const container = document.getElementById('fluid-card');
+  const canvas = document.getElementById('fluid-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  function resize() {
+    width = canvas.width = container.offsetWidth;
+    height = canvas.height = container.offsetHeight;
+  }
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  // 流体粒子系统
+  const particles = [];
+  const maxParticles = 300;
+
+  let lastMouse = { x: null, y: null };
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    if (lastMouse.x !== null) {
+      const dx = x - lastMouse.x;
+      const dy = y - lastMouse.y;
+      const speed = Math.hypot(dx, dy);
+
+      // 根据鼠标滑动速度注入烟雾粒子
+      const count = Math.min(Math.floor(speed * 0.8) + 2, 8);
+      for (let i = 0; i < count; i++) {
+        if (particles.length < maxParticles) {
+          particles.push({
+            x: x + (Math.random() - 0.5) * 12,
+            y: y + (Math.random() - 0.5) * 12,
+            vx: dx * 0.15 + (Math.random() - 0.5) * 1.5,
+            vy: dy * 0.15 + (Math.random() - 0.5) * 1.5 - 0.5, // 向上浮动
+            radius: Math.random() * 25 + 15,
+            maxRadius: Math.random() * 60 + 40,
+            life: 1.0,
+            decay: Math.random() * 0.015 + 0.01,
+            hue: (Date.now() * 0.05 + Math.random() * 60) % 360
+          });
+        }
+      }
+    }
+
+    lastMouse.x = x;
+    lastMouse.y = y;
+  });
+
+  container.addEventListener('mouseleave', () => {
+    lastMouse.x = null;
+    lastMouse.y = null;
+  });
+
+  function animate() {
+    // 渐隐半透明黑底，形成烟雾余晕
+    ctx.fillStyle = 'rgba(3, 7, 18, 0.12)';
+    ctx.fillRect(0, 0, width, height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+
+      // 流体扩散逻辑：速度阻尼、半径膨胀、向浮力向上
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.vy -= 0.1; // 烟雾轻微向上升腾
+      p.radius += (p.maxRadius - p.radius) * 0.03;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      // 绘制软质径向渐变烟雾团（Soft Radial Glow）
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen'; // 混合模式：营造霓虹发光叠加
+
+      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+      const alpha = p.life * 0.35;
+      
+      gradient.addColorStop(0, `hsla(${p.hue}, 85%, 65%, ${alpha})`);
+      gradient.addColorStop(0.5, `hsla(${p.hue + 40}, 75%, 50%, ${alpha * 0.5})`);
+      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
