@@ -1,0 +1,139 @@
+<!-- 1. 最外层 3D 视角视口（Perspective Wrapper） -->
+<div id="parallax-viewport" style="
+  perspective: 1000px;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 10px;
+">
+
+  <!-- 2. 3D 悬浮主卡片 -->
+  <div id="parallax-card" style="
+    position: relative;
+    padding: 40px;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #e6edf3;
+    line-height: 1.8;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+    cursor: pointer;
+  ">
+
+    <!-- 3. 背景层：高空 Z 轴网格（深度：Z = -20px） -->
+    <div style="
+      position: absolute;
+      top: -20px; left: -20px; right: -20px; bottom: -20px;
+      background-image: radial-gradient(rgba(88, 166, 255, 0.15) 1px, transparent 1px);
+      background-size: 20px 20px;
+      transform: translateZ(-20px);
+      pointer-events: none;
+    "></div>
+
+    <!-- 4. 光芒追随层：跟随鼠标移动的卡片表面高光 -->
+    <div id="card-glow" style="
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(600px circle at 50% 50%, rgba(255, 255, 255, 0.08), transparent 40%);
+      pointer-events: none;
+      z-index: 1;
+    "></div>
+
+    <!-- 5. 前景内容层 1：标题与图标（深度：Z = 40px，立感强烈） -->
+    <div style="transform: translateZ(40px); position: relative; z-index: 2;">
+      <h2 style="margin-top: 0; color: #58a6ff; font-size: 1.8rem; display: flex; align-items: center; gap: 12px;">
+        <span style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 36px; height: 36px;
+          background: linear-gradient(135deg, #1f6beb, #238636);
+          border-radius: 10px;
+          color: #fff;
+          font-size: 1.2rem;
+          box-shadow: 0 6px 16px rgba(31, 107, 235, 0.4);
+        ">❖</span>
+        3D 悬浮视差卡片
+      </h2>
+    </div>
+
+    <!-- 6. 前景内容层 2：高亮信息框（深度：Z = 30px） -->
+    <div style="
+      transform: translateZ(30px);
+      position: relative;
+      z-index: 2;
+      background: rgba(22, 27, 34, 0.75);
+      border: 1px solid rgba(48, 54, 61, 0.8);
+      border-left: 4px solid #58a6ff;
+      padding: 16px 20px;
+      margin: 22px 0;
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    ">
+      ✨ <strong>悬浮原理：</strong><br>
+      将容器设置为 `transform-style: preserve-3d`，并将子元素放在不同的 `translateZ` 空间深度上。当鼠标移动时，根据指针距离中心的百分比计算 `rotateX` 与 `rotateY`。
+    </div>
+
+    <!-- 7. 前景内容层 3：段落文字（深度：Z = 15px） -->
+    <div style="transform: translateZ(15px); position: relative; z-index: 2;">
+      <p style="margin-bottom: 0;">将鼠标悬停在卡片上试试：卡片不仅会随着鼠标重心倾斜，内部的文字、边框与深色网格也会由于<strong>空间距离差</strong>产生交错移动的立体视差。</p >
+    </div>
+
+  </div>
+</div>
+
+<!-- 8. 视差倾斜计算脚本 -->
+<script>
+(function() {
+  const card = document.getElementById('parallax-card');
+  const glow = document.getElementById('card-glow');
+
+  // 倾斜最大角度 (Degrees)
+  const maxTilt = 15;
+
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    
+    // 计算鼠标在卡片内部的相对坐标 (x, y)
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    // 将坐标转换为卡片中心为原点的相对比例 (-1 到 +1)
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    const percentX = (x - centerX) / centerX;
+    const percentY = (y - centerY) / centerY;
+
+    // 根据相对比例计算三维旋转角度（Y 轴控制左右倾斜，X 轴控制上下倾斜）
+    const rotateX = -percentY * maxTilt;
+    const rotateY = percentX * maxTilt;
+
+    // 应用 3D 旋转及阴影偏移（增强悬浮感）
+    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    card.style.boxShadow = `${-rotateY * 1.5}px ${rotateX * 1.5}px 40px rgba(0, 0, 0, 0.6)`;
+
+    // 更新表面高光的追随位置
+    glow.style.background = `radial-gradient(600px circle at ${x}px ${y}px, rgba(255, 255, 255, 0.12), transparent 40%)`;
+  });
+
+  // 鼠标离开时平滑复位
+  card.addEventListener('mouseleave', () => {
+    card.style.transition = 'transform 0.5s ease, box-shadow 0.5s ease';
+    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    card.style.boxShadow = '0 15px 35px rgba(0, 0, 0, 0.5)';
+
+    // 移出时清除 transition 过渡，保证 mousemove 时的实时响应
+    setTimeout(() => {
+      card.style.transition = 'none';
+    }, 500);
+  });
+
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'none';
+  });
+})();
+</script>
