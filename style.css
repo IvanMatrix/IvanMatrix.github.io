@@ -1,7 +1,6 @@
-
-/* =========================
-   1. 全局基础设置
-========================= */
+/* =================================
+   1. 全局设置
+================================= */
 
 * {
     box-sizing: border-box;
@@ -14,120 +13,199 @@ html {
 body {
     margin: 0;
     padding: 0;
-    font-family: Arial, sans-serif;
+
+    font-family:
+        Arial,
+        "Helvetica Neue",
+        sans-serif;
+
     background: #f7f7f7;
     color: #333;
 }
 
 
-/* =========================
-   2. 页面顶部
-========================= */
+/* =================================
+   2. 网站顶部
+================================= */
 
-header {
+.site-header {
     text-align: center;
-    padding: 55px 20px 40px;
+    padding: 55px 20px 35px;
 }
 
-header h1 {
+.site-header h1 {
     font-size: 34px;
+    font-weight: 600;
     margin: 0 0 12px;
 }
 
-.subtitle {
+.site-header p {
     color: #888;
     font-size: 15px;
+    margin: 0;
 }
 
 
-/* =========================
-   3. 卡片容器
-========================= */
+/* =================================
+   3. 瀑布流布局
+================================= */
 
 .card-container {
-    width: 100%;
-    max-width: 1200px;
+
+    max-width: 1400px;
+
     margin: 0 auto;
+
     padding: 20px;
-    display: grid;
 
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 3 300px;
 
-    gap: 25px;
+    column-gap: 22px;
+
 }
 
 
-/* =========================
-   4. 单张卡片外框
-========================= */
+/* =================================
+   4. 单张卡片
+================================= */
 
 .card {
+
+    display: inline-block;
+
     width: 100%;
+
+    margin: 0 0 22px;
+
     background: white;
-    border-radius: 14px;
+
+    border-radius: 12px;
+
     overflow: hidden;
 
-    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    box-shadow:
+        0 3px 15px rgba(0,0,0,0.06);
 
-    transition: transform 0.25s ease,
-                box-shadow 0.25s ease;
+    break-inside: avoid;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+
 }
 
 .card:hover {
+
     transform: translateY(-4px);
 
-    box-shadow: 0 8px 25px rgba(0,0,0,0.10);
+    box-shadow:
+        0 8px 25px rgba(0,0,0,0.12);
+
 }
 
 
-/* =========================
-   5. 卡片 iframe
-========================= */
+/* =================================
+   5. iframe
+================================= */
 
 .card iframe {
+
     display: block;
+
     width: 100%;
+
     height: 500px;
+
     border: none;
+
     background: white;
+
 }
 
 
-/* =========================
-   6. 手机端适配
-========================= */
+/* =================================
+   6. 加载提示
+================================= */
+
+.loading,
+.empty,
+.error {
+
+    text-align: center;
+
+    padding: 50px 20px;
+
+    color: #888;
+
+}
+
+
+/* =================================
+   7. 网站底部
+================================= */
+
+.site-footer {
+
+    text-align: center;
+
+    padding: 35px 20px;
+
+    color: #999;
+
+    font-size: 13px;
+
+}
+
+
+/* =================================
+   8. 手机屏幕
+================================= */
 
 @media screen and (max-width: 650px) {
 
-    header {
+    .site-header {
         padding: 35px 15px 25px;
     }
 
-    header h1 {
-        font-size: 26px;
+    .site-header h1 {
+        font-size: 27px;
     }
 
     .card-container {
-        grid-template-columns: 1fr;
-        padding: 15px;
-        gap: 20px;
+
+        columns: 1;
+
+        padding: 12px;
+
+    }
+
+    .card {
+
+        margin-bottom: 18px;
+
     }
 
     .card iframe {
+
         height: 450px;
+
     }
+
 }
 
 
-/* =========================
-   7. 平板端适配
-========================= */
+/* =================================
+   9. 平板屏幕
+================================= */
 
-@media screen and (min-width: 651px)
-and (max-width: 950px) {
+@media screen and
+(min-width: 651px) and
+(max-width: 1000px) {
 
     .card-container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+
+        columns: 2;
+
     }
+
 }
