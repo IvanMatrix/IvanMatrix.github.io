@@ -13,419 +13,587 @@
 
 <body>
 
-    <!-- 网站标题 -->
-    <header class="site-header">
-        <h1>Ivan Matrix</h1>
-        <p>欢迎使用</p>
-    </header>
+<header class="site-header">
+    <h1>Ivan Matrix</h1>
+    <p>欢迎使用</p>
+</header>
 
-    <!-- 卡片展示区域 -->
-    <main class="card-container" id="cardContainer">
-        <div class="loading">Loading cards...</div>
-    </main>
+<main class="card-container" id="cardContainer">
+    <div class="loading">Loading cards...</div>
+</main>
 
-    <!-- 分页 -->
-    <nav
-        class="pagination"
-        id="pagination"
-        aria-label="Card pages">
-    </nav>
+<nav class="pagination"
+     id="pagination"
+     aria-label="Card pages">
+</nav>
 
-    <!-- 页脚 -->
-    <footer class="site-footer">
-        <p>© Ivan Matrix</p>
-    </footer>
+<footer class="site-footer">
+    <p>© Ivan Matrix</p>
+</footer>
 
 
-    <script>
-    // ==============================
-    // 基础配置
-    // ==============================
+<script>
 
-    const USERNAME = "IvanMatrix";
-    const CARD_FOLDER = "cards";
+// =====================================
+// 基础配置
+// =====================================
 
-    // 每页显示卡片数量
-    const PAGE_SIZE = 4;
-
-
-    // ==============================
-    // 卡片文件清单
-    // 新增卡片时只需要在这里添加文件名
-    // ==============================
-
-    const CARD_FILES = [
-        "card-01.html",
-        "card-02.html",
-        "card-03.html",
-        "card-04.html",
-        "card-05.html",
-        "card-06.html",
-        "card-07.html",
-        "card-08.html",
-        "card-09.html",
-        "card-10.html",
-        "card-11.html",
-        "card-12.html",
-        "card-13.html",
-        "card-14.html",
-        "card-15.html",
-        "card-16.html",
-        "card-17.html",
-        "card-18.html"
-    ];
+const USERNAME = "IvanMatrix";
+const CARD_FOLDER = "cards";
+const PAGE_SIZE = 4;
 
 
-    // ==============================
-    // 页面变量
-    // ==============================
+// =====================================
+// 卡片文件清单
+// =====================================
 
-    const container = document.getElementById("cardContainer");
-    const pagination = document.getElementById("pagination");
-
-    let allCards = [];
-    let currentPage = 1;
-
-
-    // ==============================
-    // iframe 自动高度
-    // 不需要修改 card HTML 文件
-    // ==============================
-
-    function enableAutoHeight(iframe) {
-
-        let observer = null;
-
-        function updateHeight() {
-
-            try {
-
-                const doc = iframe.contentDocument;
-
-                if (!doc) return;
-
-                const body = doc.body;
-                const root = doc.documentElement;
-
-                if (!body || !root) return;
-
-                const height = Math.max(
-                    body.scrollHeight,
-                    body.offsetHeight,
-                    root.scrollHeight,
-                    root.offsetHeight,
-                    root.clientHeight
-                );
-
-                if (height > 0) {
-                    iframe.style.height = Math.ceil(height) + "px";
-                }
-
-            } catch (error) {
-
-                console.warn("无法读取卡片高度：", error);
-
-            }
-        }
+const CARD_FILES = [
+    "card-01.html",
+    "card-02.html",
+    "card-03.html",
+    "card-04.html",
+    "card-05.html",
+    "card-06.html",
+    "card-07.html",
+    "card-08.html",
+    "card-09.html",
+    "card-10.html",
+    "card-11.html",
+    "card-12.html",
+    "card-13.html",
+    "card-14.html",
+    "card-15.html",
+    "card-16.html",
+    "card-17.html",
+    "card-18.html"
+];
 
 
-        iframe.addEventListener("load", function () {
+// =====================================
+// 页面变量
+// =====================================
 
-            updateHeight();
+const container = document.getElementById("cardContainer");
+const pagination = document.getElementById("pagination");
 
-            try {
+let allCards = [];
+let currentPage = 1;
 
-                const doc = iframe.contentDocument;
+let activeCards = [];
+let heightUpdaters = [];
+let cleanupObservers = [];
 
-                if (!doc) return;
-
-                // 监听内容尺寸变化
-                if (window.ResizeObserver) {
-
-                    if (observer) {
-                        observer.disconnect();
-                    }
-
-                    observer = new ResizeObserver(updateHeight);
-
-                    if (doc.documentElement) {
-                        observer.observe(doc.documentElement);
-                    }
-
-                    if (doc.body) {
-                        observer.observe(doc.body);
-                    }
-                }
+let reflowTimer = null;
 
 
-                // 图片加载完成后重新计算高度
-                doc.querySelectorAll("img").forEach(img => {
+// =====================================
+// 高度重新计算调度
+// =====================================
 
-                    if (!img.complete) {
+function scheduleReflow() {
 
-                        img.addEventListener(
-                            "load",
-                            updateHeight,
-                            { once: true }
-                        );
+    clearTimeout(reflowTimer);
 
-                        img.addEventListener(
-                            "error",
-                            updateHeight,
-                            { once: true }
-                        );
+    reflowTimer = setTimeout(() => {
+        reflowCards();
+    }, 60);
 
-                    }
-
-                });
+}
 
 
-                // 字体加载完成后重新计算高度
-                if (doc.fonts && doc.fonts.ready) {
+// =====================================
+// iframe 自动高度
+// =====================================
 
-                    doc.fonts.ready.then(updateHeight);
+function enableAutoHeight(iframe) {
+
+    let observer = null;
+
+    function updateHeight() {
+
+        try {
+
+            const doc = iframe.contentDocument;
+
+            if (!doc) return;
+
+            const body = doc.body;
+            const root = doc.documentElement;
+
+            if (!body || !root) return;
+
+            const height = Math.max(
+                body.scrollHeight,
+                body.offsetHeight,
+                root.scrollHeight,
+                root.offsetHeight,
+                root.clientHeight
+            );
+
+            if (height > 0) {
+
+                const newHeight = Math.ceil(height);
+
+                if (
+                    Math.abs(
+                        parseFloat(iframe.style.height) - newHeight
+                    ) > 1
+                ) {
+
+                    iframe.style.height = newHeight + "px";
+
+                    scheduleReflow();
 
                 }
-
-            } catch (error) {
-
-                console.warn("卡片高度监听初始化失败：", error);
 
             }
 
+        } catch (error) {
 
-            // 处理延迟生成的内容
-            setTimeout(updateHeight, 300);
-            setTimeout(updateHeight, 1000);
-            setTimeout(updateHeight, 2000);
-
-        });
-
-    }
-
-
-    // ==============================
-    // 加载卡片
-    // ==============================
-
-    function loadCards() {
-
-        allCards = CARD_FILES
-
-            .filter(name =>
-                typeof name === "string" &&
-                name.toLowerCase().endsWith(".html")
-            )
-
-            .map(name => ({ name }));
-
-
-        if (allCards.length === 0) {
-
-            container.innerHTML =
-                '<p class="empty">No cards found.</p>';
-
-            pagination.innerHTML = "";
-
-            return;
+            console.warn("无法读取卡片高度：", error);
 
         }
 
-        renderPage();
-
     }
 
 
-    // ==============================
-    // 双列瀑布流
-    // 每页最多四张卡片
-    // ==============================
+    iframe.addEventListener("load", function () {
 
-    function renderPage() {
+        updateHeight();
 
-        const totalPages = Math.ceil(
-            allCards.length / PAGE_SIZE
-        );
+        try {
 
-        currentPage = Math.max(
-            1,
-            Math.min(currentPage, totalPages)
-        );
+            const doc = iframe.contentDocument;
+
+            if (!doc) return;
 
 
-        const start = (currentPage - 1) * PAGE_SIZE;
+            // 监听内容尺寸变化
+            if (window.ResizeObserver) {
 
-        const pageCards = allCards.slice(
-            start,
-            start + PAGE_SIZE
-        );
+                if (observer) {
+                    observer.disconnect();
+                }
 
+                observer = new ResizeObserver(() => {
+                    updateHeight();
+                });
 
-        // 清空原有内容
-        container.innerHTML = "";
+                if (doc.documentElement) {
+                    observer.observe(doc.documentElement);
+                }
 
-
-        // 创建左右两列
-        const columns = [
-            document.createElement("div"),
-            document.createElement("div")
-        ];
-
-
-        columns.forEach(column => {
-
-            column.className = "card-column";
-
-            container.appendChild(column);
-
-        });
-
-
-        // 创建卡片
-        pageCards.forEach((file, index) => {
-
-            const card = document.createElement("article");
-
-            card.className = "card";
-
-
-            const iframe = document.createElement("iframe");
-
-            iframe.src =
-                `https://${USERNAME.toLowerCase()}.github.io/${CARD_FOLDER}/${encodeURIComponent(file.name)}`;
-
-            iframe.title = file.name;
-
-            iframe.loading = "lazy";
-
-            iframe.scrolling = "no";
-
-            iframe.setAttribute("scrolling", "no");
-
-            iframe.style.height = "100px";
-
-
-            // 启用自动高度
-            enableAutoHeight(iframe);
-
-
-            card.appendChild(iframe);
-
-
-            // 左右交替放置
-            const columnIndex = index % 2;
-
-            columns[columnIndex].appendChild(card);
-
-        });
-
-
-        // 更新分页
-        renderPagination(totalPages);
-
-    }
-
-
-    // ==============================
-    // 分页功能
-    // ==============================
-
-    function renderPagination(totalPages) {
-
-        pagination.innerHTML = "";
-
-        if (totalPages <= 1) return;
-
-
-        function addButton(
-            label,
-            page,
-            disabled = false,
-            active = false
-        ) {
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-
-            button.textContent = label;
-
-            button.disabled = disabled;
-
-
-            if (active) {
-
-                button.classList.add("active");
-
-                button.setAttribute(
-                    "aria-current",
-                    "page"
-                );
+                if (doc.body) {
+                    observer.observe(doc.body);
+                }
 
             }
 
 
-            button.addEventListener("click", () => {
+            // 图片加载完成后更新
+            doc.querySelectorAll("img").forEach(img => {
 
-                currentPage = page;
+                if (!img.complete) {
 
-                renderPage();
+                    img.addEventListener(
+                        "load",
+                        updateHeight,
+                        { once: true }
+                    );
 
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
+                    img.addEventListener(
+                        "error",
+                        updateHeight,
+                        { once: true }
+                    );
+
+                }
 
             });
 
 
-            pagination.appendChild(button);
+            // 字体加载完成后更新
+            if (doc.fonts && doc.fonts.ready) {
+
+                doc.fonts.ready.then(updateHeight);
+
+            }
+
+        } catch (error) {
+
+            console.warn("高度监听初始化失败：", error);
 
         }
 
 
-        // 上一页
-        addButton(
-            "上一页",
-            currentPage - 1,
-            currentPage === 1
+        // 延迟内容检测
+        setTimeout(updateHeight, 300);
+        setTimeout(updateHeight, 1000);
+        setTimeout(updateHeight, 2000);
+
+    });
+
+
+    return {
+        update: updateHeight,
+
+        cleanup: () => {
+
+            if (observer) {
+                observer.disconnect();
+            }
+
+        }
+    };
+
+}
+
+
+// =====================================
+// 真正的动态双列瀑布流
+// =====================================
+
+function reflowCards() {
+
+    if (activeCards.length === 0) return;
+
+    const containerWidth = container.clientWidth;
+
+    if (containerWidth <= 0) return;
+
+
+    const style = getComputedStyle(container);
+
+    const paddingLeft =
+        parseFloat(style.paddingLeft) || 0;
+
+    const paddingRight =
+        parseFloat(style.paddingRight) || 0;
+
+    const paddingTop =
+        parseFloat(style.paddingTop) || 0;
+
+    const paddingBottom =
+        parseFloat(style.paddingBottom) || 0;
+
+    const horizontalGap =
+        parseFloat(style.columnGap) || 12;
+
+    const verticalGap =
+        parseFloat(style.rowGap) || 12;
+
+
+    // 计算两列宽度
+    const contentWidth =
+        containerWidth - paddingLeft - paddingRight;
+
+    const columnWidth =
+        (contentWidth - horizontalGap) / 2;
+
+
+    // 两列当前累计高度
+    const columnHeights = [0, 0];
+
+
+    // 按卡片原始顺序逐个分配
+    activeCards.forEach(card => {
+
+        // 选择当前较短的一列
+        const columnIndex =
+            columnHeights[0] <= columnHeights[1] ? 0 : 1;
+
+
+        // 计算卡片位置
+        const left =
+            paddingLeft +
+            columnIndex * (columnWidth + horizontalGap);
+
+        const top =
+            paddingTop + columnHeights[columnIndex];
+
+
+        // 设置卡片宽度和位置
+        card.style.width = columnWidth + "px";
+
+        card.style.left = left + "px";
+
+        card.style.top = top + "px";
+
+
+        // 读取真实卡片高度
+        const cardHeight = card.offsetHeight;
+
+
+        // 更新当前列累计高度
+        columnHeights[columnIndex] +=
+            cardHeight + verticalGap;
+
+    });
+
+
+    // 计算整个容器最终高度
+    const maxHeight = Math.max(
+        columnHeights[0],
+        columnHeights[1]
+    );
+
+    const contentHeight = activeCards.length > 0
+        ? maxHeight - verticalGap
+        : 0;
+
+
+    container.style.height =
+        (
+            contentHeight +
+            paddingTop +
+            paddingBottom
+        ) + "px";
+
+}
+
+
+// =====================================
+// 加载卡片
+// =====================================
+
+function loadCards() {
+
+    allCards = CARD_FILES
+
+        .filter(name =>
+            typeof name === "string" &&
+            name.toLowerCase().endsWith(".html")
+        )
+
+        .map(name => ({ name }));
+
+
+    if (allCards.length === 0) {
+
+        container.innerHTML =
+            '<p class="empty">No cards found.</p>';
+
+        pagination.innerHTML = "";
+
+        return;
+
+    }
+
+    renderPage();
+
+}
+
+
+// =====================================
+// 渲染页面
+// =====================================
+
+function renderPage() {
+
+    const totalPages = Math.ceil(
+        allCards.length / PAGE_SIZE
+    );
+
+
+    currentPage = Math.max(
+        1,
+        Math.min(currentPage, totalPages)
+    );
+
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+
+    const pageCards = allCards.slice(
+        start,
+        start + PAGE_SIZE
+    );
+
+
+    // 清理上一页的观察器
+    cleanupObservers.forEach(cleanup => cleanup());
+
+    cleanupObservers = [];
+
+    heightUpdaters = [];
+
+    activeCards = [];
+
+    clearTimeout(reflowTimer);
+
+
+    // 清空容器
+    container.innerHTML = "";
+
+    container.style.height = "auto";
+
+
+    // 创建四张卡片
+    pageCards.forEach(file => {
+
+        const card = document.createElement("article");
+
+        card.className = "card";
+
+
+        const iframe = document.createElement("iframe");
+
+        iframe.title = file.name;
+
+        iframe.loading = "eager";
+
+        iframe.scrolling = "no";
+
+        iframe.setAttribute("scrolling", "no");
+
+        iframe.style.height = "100px";
+
+
+        // 必须先建立监听，再设置地址
+        const heightController =
+            enableAutoHeight(iframe);
+
+        heightUpdaters.push(
+            heightController.update
+        );
+
+        cleanupObservers.push(
+            heightController.cleanup
         );
 
 
-        // 页码
-        for (
-            let page = 1;
-            page <= totalPages;
-            page++
-        ) {
+        iframe.src =
+            `https://${USERNAME.toLowerCase()}.github.io/${CARD_FOLDER}/${encodeURIComponent(file.name)}`;
 
-            addButton(
-                String(page),
-                page,
-                false,
-                page === currentPage
+
+        card.appendChild(iframe);
+
+        container.appendChild(card);
+
+        activeCards.push(card);
+
+    });
+
+
+    // 首次布局
+    reflowCards();
+
+
+    // 更新分页
+    renderPagination(totalPages);
+
+}
+
+
+// =====================================
+// 浏览器尺寸变化时重新布局
+// =====================================
+
+window.addEventListener("resize", () => {
+
+    heightUpdaters.forEach(update => update());
+
+    scheduleReflow();
+
+});
+
+
+// =====================================
+// 分页
+// =====================================
+
+function renderPagination(totalPages) {
+
+    pagination.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+
+    function addButton(
+        label,
+        page,
+        disabled = false,
+        active = false
+    ) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.textContent = label;
+
+        button.disabled = disabled;
+
+
+        if (active) {
+
+            button.classList.add("active");
+
+            button.setAttribute(
+                "aria-current",
+                "page"
             );
 
         }
 
 
-        // 下一页
+        button.addEventListener("click", () => {
+
+            currentPage = page;
+
+            renderPage();
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+
+        pagination.appendChild(button);
+
+    }
+
+
+    addButton(
+        "上一页",
+        currentPage - 1,
+        currentPage === 1
+    );
+
+
+    for (
+        let page = 1;
+        page <= totalPages;
+        page++
+    ) {
+
         addButton(
-            "下一页",
-            currentPage + 1,
-            currentPage === totalPages
+            String(page),
+            page,
+            false,
+            page === currentPage
         );
 
     }
 
 
-    // ==============================
-    // 启动
-    // ==============================
+    addButton(
+        "下一页",
+        currentPage + 1,
+        currentPage === totalPages
+    );
 
-    loadCards();
+}
 
-    </script>
+
+// =====================================
+// 启动
+// =====================================
+
+loadCards();
+
+</script>
 
 </body>
 </html>
