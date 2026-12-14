@@ -34,6 +34,17 @@
     const CARD_FOLDER = "cards";
     const PAGE_SIZE = 4;
 
+    // 不再请求 GitHub API，直接在这里维护卡片文件名。
+    // 新增卡片时，把文件名加入这个数组即可。
+    const CARD_FILES = [
+        "card-01.html",
+        "card-02.html",
+        "card-03.html",
+        "card-04.html",
+        "card-05.html",
+        "card-06.html"
+    ];
+
     const container = document.getElementById("cardContainer");
     const pagination = document.getElementById("pagination");
 
@@ -105,38 +116,18 @@
     }
 
     async function loadCards() {
-        try {
-            const apiURL = `https://api.github.com/repos/${USERNAME}/${REPOSITORY}/contents/${CARD_FOLDER}?ref=${BRANCH}`;
-            const response = await fetch(apiURL);
+        // 使用主页中维护的文件清单，避免 GitHub API 403 / 请求次数限制。
+        allCards = CARD_FILES
+            .filter(name => typeof name === "string" && name.toLowerCase().endsWith(".html"))
+            .map(name => ({ name }));
 
-            if (!response.ok) {
-                throw new Error(`GitHub API error: ${response.status}`);
-            }
-
-            const files = await response.json();
-            allCards = files
-                .filter(file =>
-                    file.type === "file" &&
-                    file.name.toLowerCase().endsWith(".html")
-                )
-                .sort((a, b) => a.name.localeCompare(
-                    b.name,
-                    undefined,
-                    { numeric: true }
-                ));
-
-            if (allCards.length === 0) {
-                container.innerHTML = '<p class="empty">No cards found.</p>';
-                pagination.innerHTML = "";
-                return;
-            }
-
-            renderPage();
-        } catch (error) {
-            console.error("Cards could not be loaded:", error);
-            container.innerHTML = `<div class="error">Cards could not be loaded: ${escapeHTML(error.message)}</div>`;
+        if (allCards.length === 0) {
+            container.innerHTML = '<p class="empty">No cards found.</p>';
             pagination.innerHTML = "";
+            return;
         }
+
+        renderPage();
     }
 
     function renderPage() {
