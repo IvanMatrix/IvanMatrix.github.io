@@ -1,0 +1,183 @@
+<!-- 1. 配置并加载 MathJax 3 渲染引擎（确保网页能完美渲染 $...$ 公式） -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']]
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<!-- 2. 博文容器卡片 -->
+<div id="gravity-card" style="
+  position: relative;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 35px 40px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #c9d1d9;
+  line-height: 1.8;
+">
+
+  <!-- 3. 磁吸重力场 Canvas -->
+  <canvas id="gravity-canvas" style="
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  "></canvas>
+
+  <!-- 4. 文字内容层 -->
+  <div style="position: relative; z-index: 1;">
+    <h2 style="margin-top: 0; color: #58a6ff; font-size: 1.8rem; display: flex; align-items: center; gap: 8px;">
+      <span style="display:inline-block; width:10px; height:10px; background:#58a6ff; border-radius:50%; box-shadow:0 0 10px #58a6ff;"></span>
+      重力场/磁吸网络交互
+    </h2>
+    
+    <p>试着把鼠标移入这块区域：指针会瞬间变成一个<strong>强引力黑洞</strong>。周围原本自由漂浮的节点会被引力弯曲拉扯，向你的光标靠拢坍缩。</p >
+
+    <div style="
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid #30363d;
+      border-left: 4px solid #a371f7;
+      padding: 14px 18px;
+      margin: 20px 0;
+      border-radius: 6px;
+      font-size: 1rem;
+    ">
+      🌌 <strong>物理机制：</strong><br>
+      代码内部结合了万有引力公式 $F \propto \frac{1}{r^2}$ 与阻尼衰减公式 $\vec{v}_{\text{next}} = \vec{v} \cdot \mu$。移开鼠标后，粒子会在重力场释放的瞬间像弹性网格一样散开。
+    </div>
+
+    <p>这种效果非常适合用来展示“数据汇聚”、“AI 感知”或“引力场”等主题的科幻博文或产品展示页。</p >
+  </div>
+</div>
+
+<!-- 5. 磁吸重力场核心算法脚本 -->
+<script>
+(function() {
+  const container = document.getElementById('gravity-card');
+  const canvas = document.getElementById('gravity-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  function resize() {
+    width = canvas.width = container.offsetWidth;
+    height = canvas.height = container.offsetHeight;
+  }
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  const mouse = { x: null, y: null, gravityRadius: 220, gravityStrength: 0.8 };
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+
+  container.addEventListener('mouseleave', () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  const particleCount = Math.floor((width * height) / 6000);
+  const particles = [];
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 1.5,
+      vy: (Math.random() - 0.5) * 1.5,
+      baseVx: (Math.random() - 0.5) * 1.2,
+      baseVy: (Math.random() - 0.5) * 1.2,
+      mass: Math.random() * 2 + 1,
+      radius: Math.random() * 2 + 1
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    if (mouse.x !== null && mouse.y !== null) {
+      const gradient = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, mouse.gravityRadius);
+      gradient.addColorStop(0, 'rgba(163, 113, 247, 0.25)');
+      gradient.addColorStop(1, 'rgba(163, 113, 247, 0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, mouse.gravityRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      let p = particles[i];
+
+      if (mouse.x !== null && mouse.y !== null) {
+        let dx = mouse.x - p.x;
+        let dy = mouse.y - p.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < mouse.gravityRadius && dist > 5) {
+          let force = (1 - dist / mouse.gravityRadius) * mouse.gravityStrength;
+          p.vx += (dx / dist) * force;
+          p.vy += (dy / dist) * force;
+        }
+      }
+
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+
+      p.x += p.vx + p.baseVx * 0.3;
+      p.y += p.vy + p.baseVy * 0.3;
+
+      if (p.x < 0 || p.x > width) { p.vx *= -1; p.baseVx *= -1; }
+      if (p.y < 0 || p.y > height) { p.vy *= -1; p.baseVy *= -1; }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(88, 166, 255, 0.8)';
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        let p2 = particles[j];
+        let dx = p.x - p2.x;
+        let dy = p.y - p2.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 100) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+
+          let isAccelerated = Math.hypot(p.vx, p.vy) > 1.5;
+          let alpha = (1 - dist / 100);
+
+          if (isAccelerated) {
+            ctx.strokeStyle = `rgba(163, 113, 247, ${alpha * 0.8})`;
+            ctx.lineWidth = 1;
+          } else {
+            ctx.strokeStyle = `rgba(56, 139, 253, ${alpha * 0.35})`;
+            ctx.lineWidth = 0.5;
+          }
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
