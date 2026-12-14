@@ -1,0 +1,506 @@
+<div id="galleon-app">
+<style>
+#galleon-app {
+  font-family: Arial, sans-serif;
+  color: #263247;
+  max-width: 850px;
+  margin: 15px auto;
+  line-height: 1.5;
+}
+#galleon-app * { box-sizing: border-box; }
+#galleon-app .ga-header {
+  background: linear-gradient(135deg,#142746,#315783);
+  color: white;
+  padding: 25px;
+  border-radius: 16px;
+  text-align: center;
+}
+#galleon-app .ga-header h2 {color:white;margin:5px;}
+#galleon-app .ga-header p {color:#dce8f6;margin:5px;}
+#galleon-app .ga-card {
+  background: #fff;
+  border: 1px solid #e1e6ed;
+  border-radius: 13px;
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+#galleon-app .ga-balance {
+  font-size: 32px;
+  font-weight: bold;
+  color: #f0c66c;
+  margin: 10px 0;
+}
+#galleon-app .ga-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+#galleon-app .ga-stat {
+  background: #f3f6fa;
+  border-radius: 10px;
+  padding: 14px;
+}
+#galleon-app .ga-stat strong {
+  display: block;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+#galleon-app label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 5px;
+}
+#galleon-app input,
+#galleon-app select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+}
+#galleon-app button {
+  border: 0;
+  background: #245b9e;
+  color: white;
+  padding: 12px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  margin: 7px 5px 5px 0;
+}
+#galleon-app button:hover {background:#173e6d;}
+#galleon-app .ga-secondary {background:#65758b;}
+#galleon-app .ga-danger {background:#a83c3c;}
+#galleon-app .ga-green {color:#14834b;}
+#galleon-app .ga-red {color:#b33a3a;}
+#galleon-app .ga-tabs {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+#galleon-app .ga-tabs button {flex:1;min-width:90px;}
+#galleon-app .ga-tab.active {background:#142746;}
+#galleon-app .ga-panel {display:none;}
+#galleon-app .ga-panel.active {display:block;}
+#galleon-app table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+#galleon-app th,#galleon-app td {
+  text-align:left;
+  padding:10px 6px;
+  border-bottom:1px solid #e8edf2;
+  overflow-wrap:anywhere;
+}
+#galleon-app .ga-muted {color:#718096;font-size:12px;}
+#galleon-app .ga-message {
+  padding:12px;
+  border-radius:8px;
+  background:#edf5ff;
+  margin:10px 0;
+  display:none;
+}
+#galleon-app .ga-warning {
+  background:#fff4d8;
+  padding:12px;
+  border-radius:9px;
+  font-size:12px;
+  margin-top:15px;
+}
+#galleon-app .ga-hidden {display:none;}
+@media(max-width:520px) {
+  #galleon-app .ga-grid {grid-template-columns:1fr 1fr;}
+  #galleon-app .ga-header {padding:19px 10px;}
+  #galleon-app .ga-balance {font-size:27px;}
+  #galleon-app .ga-card {padding:13px;}
+}
+</style>
+
+<div class="ga-header">
+  <div style="font-size: 38px;">🪙</div>
+  <h2>GALLEON</h2>
+  <p>加隆 · 社区数字货币系统</p>
+  <div class="ga-balance">100,000 GAL</div>
+  <p>初始发行量 · 100,000枚</p>
+</div>
+
+<div class="ga-card">
+  <label>当前登录账户（演示）</label>
+  <select id="ga-user"></select>
+  <div class="ga-muted">切换账户可以模拟不同成员的钱包。</div>
+  <div style="color: #718096; margin-top: 18px;">我的钱包余额</div>
+  <div id="ga-balance" style="color: #245b9e; font-size: 32px; font-weight: bold;">0.00 GAL</div>
+  <div class="ga-muted" id="ga-username"></div>
+</div>
+
+<div class="ga-grid">
+  <div class="ga-stat">
+    <span class="ga-muted">初始发行量</span>
+    <b id="ga-total">100,000</b>
+    <span class="ga-muted">GAL</span>
+  </div>
+  <div class="ga-stat">
+    <span class="ga-muted">成员流通量</span>
+    <b id="ga-circulation">0</b>
+    <span class="ga-muted">GAL</span>
+  </div>
+  <div class="ga-stat">
+    <span class="ga-muted">发行储备</span>
+    <b id="ga-reserve">100,000</b>
+    <span class="ga-muted">GAL</span>
+  </div>
+  <div class="ga-stat">
+    <span class="ga-muted">交易笔数</span>
+    <b id="ga-count">0</b>
+    <span class="ga-muted">笔</span>
+  </div>
+</div>
+
+<div class="ga-tabs">
+  <button class="ga-tab active" data-tab="wallet">我的钱包</button>
+  <button class="ga-tab" data-tab="transfer">转账</button>
+  <button class="ga-tab" data-tab="history">交易记录</button>
+  <button class="ga-tab" data-tab="admin">发行中心</button>
+</div>
+
+<div class="ga-message" id="ga-message"></div>
+
+<!--钱包-->
+<div class="ga-panel active" id="ga-wallet">
+  <div class="ga-card">
+    <h3>👛 我的加隆钱包</h3>
+    <p>账户编号：<b id="ga-account-id"></b></p>
+    <p>账户名称：<b id="ga-account-name"></b></p>
+    <p>当前余额：<b id="ga-wallet-balance"></b></p>
+    <button onclick="gaShowTab('transfer')">转账给朋友</button>
+  </div>
+  <div class="ga-card">
+    <h3>👥 社区成员</h3>
+    <div id="ga-members"></div>
+  </div>
+</div>
+
+<!--转账-->
+<div class="ga-panel" id="ga-transfer">
+  <div class="ga-card">
+    <h3>↗ 转账给朋友</h3>
+    <label>收款人</label>
+    <select id="ga-recipient"></select>
+    <label>转账金额（GAL）</label>
+    <input id="ga-amount" placeholder="例如：100" type="number" />
+    <label>交易备注</label>
+    <input id="ga-memo" maxlength="100" placeholder="例如：朋友之间结算" />
+    <button onclick="gaTransfer()">确认转账</button>
+    <p class="ga-muted">本演示版本转账手续费为0 GAL。</p>
+  </div>
+</div>
+
+<!--交易记录-->
+<div class="ga-panel" id="ga-history">
+  <div class="ga-card">
+    <h3>📋 我的交易记录</h3>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr><th>时间</th><th>类型</th><th>金额</th><th>对象</th></tr>
+        </thead>
+        <tbody id="ga-transactions"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!--发行中心-->
+<div class="ga-panel" id="ga-admin">
+  <div class="ga-card">
+    <h3>👑 创始人发行中心</h3>
+    <div class="ga-warning">
+      演示管理面板：本页面没有真实身份验证。
+      任何访问者都可以操作，不能用于真实货币发行管理。
+    </div>
+
+    <h4>从初始储备分配 GAL</h4>
+    <label>接收账户</label>
+    <select id="ga-mint-user"></select>
+    <label>分配数量</label>
+    <input id="ga-mint-amount" placeholder="例如：500" type="number" />
+    <label>分配原因</label>
+    <input id="ga-mint-memo" maxlength="100" placeholder="例如：初始社区分配" />
+    <button onclick="gaMint()">确认分配</button>
+  </div>
+
+  <div class="ga-card">
+    <h3>⚙️ 社区管理</h3>
+    <label>新增成员名称</label>
+    <input id="ga-new-member" maxlength="24" placeholder="输入新成员名称" />
+    <button onclick="gaAddMember()">添加成员</button>
+    <hr />
+    <button class="ga-secondary" onclick="gaExport()">导出账本 JSON</button>
+    <button class="ga-danger" onclick="gaReset()">重置演示数据</button>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const KEY = "galleon_demo_v1";
+const INITIAL = 10000000; // 100,000 GAL，以0.01 GAL为单位
+
+function initialState(){
+  return {
+    reserve: INITIAL,
+    users: [
+      {id:"MC-000001",name:"创始人"},
+      {id:"MC-000002",name:"张三"},
+      {id:"MC-000003",name:"李四"},
+      {id:"MC-000004",name:"王五"}
+    ],
+    balances: {
+      "MC-000001":0,
+      "MC-000002":0,
+      "MC-000003":0,
+      "MC-000004":0
+    },
+    ledger: []
+  };
+}
+
+let state;
+
+try {
+  const saved = localStorage.getItem(KEY);
+  state = saved ? JSON.parse(saved) : initialState();
+  if (!state || !Array.isArray(state.users) ||
+      !state.balances || !Array.isArray(state.ledger)) {
+    state = initialState();
+  }
+} catch(e) {
+  state = initialState();
+}
+
+let current = state.users[0].id;
+
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function amount(n){
+  return (n/100).toLocaleString("en-US",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function message(s){
+  const el=document.getElementById("ga-message");
+  el.textContent=s;
+  el.style.display="block";
+  setTimeout(()=>{el.style.display="none";},3500);
+}
+
+function user(id){
+  return state.users.find(u=>u.id===id);
+}
+
+function balance(id){
+  return state.balances[id] || 0;
+}
+
+function addRecord(from,to,units,type,memo){
+  state.ledger.unshift({
+    id:"GAL-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    from,to,units,type,memo,
+    time:new Date().toLocaleString()
+  });
+}
+
+function refresh(){
+  const selector=document.getElementById("ga-user");
+  const recipient=document.getElementById("ga-recipient");
+  const mint=document.getElementById("ga-mint-user");
+
+  const options=state.users.map(u=>
+    `<option value="${u.id}">${escapeHTML(u.name)}</option>`
+  ).join("");
+
+  selector.innerHTML=options;
+  recipient.innerHTML=state.users
+    .filter(u=>u.id!==current)
+    .map(u=>`<option value="${u.id}">${escapeHTML(u.name)}</option>`)
+    .join("");
+  mint.innerHTML=state.users
+    .filter(u=>u.id!=="MC-000001")
+    .map(u=>`<option value="${u.id}">${escapeHTML(u.name)}</option>`)
+    .join("");
+
+  selector.value=current;
+
+  const me=user(current);
+  document.getElementById("ga-balance").textContent=
+    amount(balance(current))+" GAL";
+  document.getElementById("ga-wallet-balance").textContent=
+    amount(balance(current))+" GAL";
+  document.getElementById("ga-username").textContent=
+    "欢迎,"+me.name;
+  document.getElementById("ga-account-id").textContent=me.id;
+  document.getElementById("ga-account-name").textContent=me.name;
+
+  const circulation=state.users.reduce((s,u)=>s+balance(u.id),0);
+  const total=state.reserve+circulation;
+
+  document.getElementById("ga-total").textContent=amount(total);
+  document.getElementById("ga-circulation").textContent=amount(circulation);
+  document.getElementById("ga-reserve").textContent=amount(state.reserve);
+  document.getElementById("ga-count").textContent=state.ledger.length;
+
+  document.getElementById("ga-members").innerHTML=
+    state.users.map(u=>`
+      <div style="padding:10px 0;border-bottom:1px solid #eee">
+        <strong>${escapeHTML(u.name)}</strong>
+        <span style="float:right">${amount(balance(u.id))} GAL</span>
+        <div class="ga-muted">${u.id}</div>
+      </div>`).join("");
+
+  const records=state.ledger.filter(r=>
+    r.from===current || r.to===current
+  );
+
+  document.getElementById("ga-transactions").innerHTML=
+    records.length ? records.slice(0,100).map(r=>{
+      const incoming=r.to===current;
+      const other=incoming?r.from:r.to;
+      const otherName=other==="TREASURY"?"发行储备":
+        (user(other)?.name || other);
+      const sign=incoming?"+":"-";
+      const cls=incoming?"ga-green":"ga-red";
+      return `<tr>
+        <td>${escapeHTML(r.time)}</td>
+        <td>${incoming?"收入":"支出"}</td>
+        <td class="${cls}">${sign}${amount(r.units)}</td>
+        <td>${escapeHTML(otherName)}<div class="ga-muted">${escapeHTML(r.memo)}</div></td>
+      </tr>`;
+    }).join("") :
+    '<tr><td colspan="4">暂无交易记录</td></tr>';
+}
+
+window.gaShowTab=function(name){
+  document.querySelectorAll("#galleon-app .ga-panel")
+    .forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("#galleon-app .ga-tab")
+    .forEach(b=>b.classList.remove("active"));
+  document.getElementById("ga-"+name).classList.add("active");
+  document.querySelector(`#galleon-app [data-tab="${name}"]`)
+    .classList.add("active");
+};
+
+document.querySelectorAll("#galleon-app .ga-tab")
+  .forEach(b=>b.addEventListener("click",()=>gaShowTab(b.dataset.tab)));
+
+document.getElementById("ga-user").addEventListener("change",e=>{
+  current=e.target.value;
+  refresh();
+});
+
+window.gaTransfer=function(){
+  const to=document.getElementById("ga-recipient").value;
+  const raw=document.getElementById("ga-amount").value;
+  const memo=document.getElementById("ga-memo").value.trim();
+
+  const n=Number(raw);
+  if(!Number.isFinite(n)||n<=0||Math.round(n*100)!==n*100){
+    message("请输入正确金额，最多两位小数。");return;
+  }
+  const units=Math.round(n*100);
+  if(!to || to===current){message("请选择有效收款人。");return;}
+  if(balance(current)<units){message("余额不足，无法转账。");return;}
+
+  state.balances[current]-=units;
+  state.balances[to]=(state.balances[to]||0)+units;
+  addRecord(current,to,units,"transfer",memo||"朋友转账");
+  save();refresh();
+  document.getElementById("ga-amount").value="";
+  document.getElementById("ga-memo").value="";
+  message("转账成功："+amount(units)+" GAL");
+};
+
+window.gaMint=function(){
+  const to=document.getElementById("ga-mint-user").value;
+  const raw=document.getElementById("ga-mint-amount").value;
+  const memo=document.getElementById("ga-mint-memo").value.trim();
+  const n=Number(raw);
+
+  if(!Number.isFinite(n)||n<=0||Math.round(n*100)!==n*100){
+    message("请输入有效金额。");return;
+  }
+  const units=Math.round(n*100);
+  if(units>state.reserve){
+    message("发行储备不足，不能分配。");return;
+  }
+  if(!to){message("请选择成员。");return;}
+
+  state.reserve-=units;
+  state.balances[to]=(state.balances[to]||0)+units;
+  addRecord("TREASURY",to,units,"allocation",
+    memo||"创始人储备分配");
+  save();refresh();
+  document.getElementById("ga-mint-amount").value="";
+  document.getElementById("ga-mint-memo").value="";
+  message("分配成功："+amount(units)+" GAL");
+};
+
+window.gaAddMember=function(){
+  const input=document.getElementById("ga-new-member");
+  const name=input.value.trim();
+  if(name.length<2||name.length>24){
+    message("成员名称需为2至24个字符。");return;
+  }
+  if(state.users.some(u=>u.name===name)){
+    message("该成员名称已经存在。");return;
+  }
+
+  const id="MC-"+String(Date.now()).slice(-8);
+  state.users.push({id,name});
+  state.balances[id]=0;
+  save();refresh();
+  input.value="";
+  message("成员添加成功。");
+};
+
+window.gaExport=function(){
+  const blob=new Blob(
+    [JSON.stringify(state,null,2)],
+    {type:"application/json"}
+  );
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="galleon-demo-ledger.json";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+window.gaReset=function(){
+  if(!confirm("确定重置本浏览器中的全部加隆演示数据？"))return;
+  state=initialState();
+  current=state.users[0].id;
+  save();refresh();
+  message("演示数据已重置。");
+};
+
+save();
+refresh();
+})();
+</script>
