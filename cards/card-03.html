@@ -1,542 +1,546 @@
-<!-- Orbital AI Computing: Blogger 单篇文章嵌入版（带残影效果） -->
+
 <style>
-#nvidia-space-demo{
- width:100%;max-width:1100px;height:720px;margin:20px auto;position:relative;overflow:hidden;
- background:#030603;color:#fff;font-family:Arial,Helvetica,sans-serif;
- border-radius:12px;isolation:isolate
+#nvidia-space-demo {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  overflow: hidden;
+  background: #020611;
+  border-radius: 14px;
+  color: #e8f5ff;
+  font-family: Arial, sans-serif;
 }
-#nvidia-space-demo *{box-sizing:border-box}
-#nvidia-space-demo canvas{display:block;width:100%;height:100%}
-#nvidia-space-demo .ns-title{position:absolute;z-index:5;top:25px;left:28px;pointer-events:none}
-#nvidia-space-demo .ns-brand{color:#76b900;font-size:12px;font-weight:bold;letter-spacing:3px}
-#nvidia-space-demo .ns-title h2{
- color:#fff;background:none;border:0;margin:15px 0 8px;padding:0;
- font-size:clamp(24px,3.5vw,42px);line-height:1.08;letter-spacing:-1.5px
+#nvidia-space-demo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-#nvidia-space-demo .ns-title h2 span{
- color:transparent;
- background:linear-gradient(110deg,#76b900,#d8ff9b,#65dfbd,#76b900);
- -webkit-background-clip:text;background-clip:text;
- text-shadow:0 0 22px rgba(118,185,0,.18)
+#nvidia-space-demo .ns-title {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 3;
+  pointer-events: none;
 }
-#nvidia-space-demo .ns-subtitle{color:#a2b39a;font-size:10px;letter-spacing:2px}
-#nvidia-space-demo .ns-info{
- position:absolute;z-index:5;left:25px;bottom:25px;width:300px;min-height:85px;
- padding:13px 16px;border-left:3px solid #a6ed42;background:rgba(4,10,2,.91);
- box-shadow:inset 8px 0 24px rgba(118,185,0,.045);pointer-events:none
+#nvidia-space-demo .ns-title h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #e8f5ff;
 }
-#nvidia-space-demo .ns-info h3{color:#76b900;margin:0 0 8px;font-size:11px;letter-spacing:2px}
-#nvidia-space-demo .ns-info p{color:#b3c0ac;margin:0;font-size:10px;line-height:1.7}
-#nvidia-space-demo .ns-legend{
- position:absolute;right:22px;bottom:28px;z-index:5;color:#b2bea9;
- font-size:10px;line-height:2.1;pointer-events:none
+#nvidia-space-demo .ns-title p {
+  margin: 6px 0;
+  font-size: 11px;
+  color: #8caecb;
+  letter-spacing: 1px;
 }
-#nvidia-space-demo .ns-dot{
- display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;
- box-shadow:0 0 8px currentColor
+#nvidia-space-demo .ns-info {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  z-index: 3;
+  width: 155px;
+  padding: 12px;
+  background: rgba(5,20,40,.72);
+  border: 1px solid rgba(60,180,255,.35);
+  border-radius: 9px;
+  font-size: 11px;
+  pointer-events: none;
 }
-#nvidia-space-demo .ns-hint{
- position:absolute;z-index:5;bottom:7px;left:50%;transform:translateX(-50%);
- color:#64735b;font-size:9px;white-space:nowrap;pointer-events:none
+#nvidia-space-demo .ns-info strong {
+  display: block;
+  color: #54d9ff;
+  margin-bottom: 7px;
 }
-#nvidia-space-demo .ns-error{
- position:absolute;inset:0;display:grid;place-items:center;padding:20px;
- color:#a6ed42;text-align:center;font-size:13px
+#nvidia-space-demo .ns-legend {
+  position: absolute;
+  bottom: 17px;
+  left: 20px;
+  z-index: 3;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #a9c5dc;
+  pointer-events: none;
 }
-@media(max-width:650px){
- #nvidia-space-demo{height:680px}
- #nvidia-space-demo .ns-title{top:16px;left:15px}
- #nvidia-space-demo .ns-title h2{font-size:24px}
- #nvidia-space-demo .ns-subtitle{font-size:8px}
- #nvidia-space-demo .ns-info{left:10px;bottom:35px;width:53%;padding:10px}
- #nvidia-space-demo .ns-info p{font-size:9px}
- #nvidia-space-demo .ns-legend{right:8px;bottom:35px;font-size:8px}
+#nvidia-space-demo .ns-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#nvidia-space-demo .ns-hint {
+  position: absolute;
+  bottom: 17px;
+  right: 17px;
+  z-index: 3;
+  color: #799ab8;
+  font-size: 10px;
+  pointer-events: none;
+}
+#nvidia-space-demo .ns-error {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+  color: #ffb6b6;
+  font-size: 13px;
+  background: #020611;
+  z-index: 5;
+}
+@media(max-width:600px) {
+  #nvidia-space-demo { height: 470px; }
+  #nvidia-space-demo .ns-info { width: 115px; font-size: 10px; }
+  #nvidia-space-demo .ns-title h2 { font-size: 16px; }
 }
 </style>
 
 <div id="nvidia-space-demo">
- <div id="ns-canvas" style="inset:0;position:absolute;z-index:1"></div>
+  <div class="ns-title">
+    <h2>ORBITAL AI COMPUTING</h2>
+    <p>GLOBAL SATELLITE NETWORK · LIVE SIMULATION</p>
+  </div>
+
+  <div class="ns-info">
+    <strong id="ns-info-title">ORBITAL NETWORK</strong>
+    <span id="ns-info-text">Select a satellite to explore the network.</span>
+  </div>
+
+  <div class="ns-legend">
+    <div><span class="ns-dot" style="background:#45d9ff"></span>AI Satellites</div>
+    <div><span class="ns-dot" style="background:#ffbd55"></span>Data Transmission</div>
+    <div><span class="ns-dot" style="background:#a879ff"></span>Orbital Routes</div>
+  </div>
+
+  <div class="ns-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+  <div class="ns-error" id="ns-error"></div>
+  <div id="ns-canvas" style="position:absolute;inset:0"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
 <script>
 (function(){
-"use strict";
-const root=document.getElementById("nvidia-space-demo");
-if(!root||root.dataset.ready==="yes")return;
-root.dataset.ready="yes";
-const mount=root.querySelector("#ns-canvas");
-if(!window.THREE||!THREE.OrbitControls){
- mount.innerHTML='<div class="ns-error">Three.js loading failed. Please refresh or check CDN access.</div>';return;
-}
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030603);
-const camera=new THREE.PerspectiveCamera(42,mount.clientWidth/mount.clientHeight,0.1,500);
-camera.position.set(0,2.94,16.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.setSize(mount.clientWidth,mount.clientHeight);
-renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-mount.appendChild(renderer.domElement);
+  const root = document.getElementById('nvidia-space-demo');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = '1';
 
-// ================= Afterimage trail (r128) =================
-// 场景先渲染到离屏缓冲，再与"上一帧淡出后的画面"取较亮值。
-// 静止时画面不变；移动的物体会留下逐渐消失的残影。
-const TRAIL=0.93;      // 拖尾长度：0.88 短 / 0.93 适中 / 0.97 很长
-const MSAA=true;       // 若画面变黑，改成 false
-const rtOpts={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-const SceneRT=(MSAA&&THREE.WebGLMultisampleRenderTarget)||THREE.WebGLRenderTarget;
-const rtScene=new SceneRT(1,1,Object.assign({},rtOpts,{depthBuffer:true,encoding:THREE.sRGBEncoding}));
-let rtRead=new THREE.WebGLRenderTarget(1,1,rtOpts),rtWrite=new THREE.WebGLRenderTarget(1,1,rtOpts);
-const quadVS="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
-const accumMat=new THREE.ShaderMaterial({
- uniforms:{tScene:{value:null},tPrev:{value:null},uDecay:{value:TRAIL}},
- vertexShader:quadVS,
- fragmentShader:"uniform sampler2D tScene,tPrev;uniform float uDecay;varying vec2 vUv;"+
-  "void main(){vec3 c=texture2D(tScene,vUv).rgb;vec3 p=texture2D(tPrev,vUv).rgb*uDecay*vec3(.97,.995,.97);gl_FragColor=vec4(max(c,p),1.);}",
- depthTest:false,depthWrite:false
-});
-const copyMat=new THREE.ShaderMaterial({
- uniforms:{tMap:{value:null}},vertexShader:quadVS,
- fragmentShader:"uniform sampler2D tMap;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tMap,vUv).rgb,1.);}",
- depthTest:false,depthWrite:false
-});
-const fsScene=new THREE.Scene(),fsCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-const fsQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),accumMat);
-fsQuad.frustumCulled=false;fsScene.add(fsQuad);
-function sizeTargets(){
- const pr=renderer.getPixelRatio();
- const w=Math.max(1,Math.floor(mount.clientWidth*pr)),h=Math.max(1,Math.floor(mount.clientHeight*pr));
- rtScene.setSize(w,h);rtRead.setSize(w,h);rtWrite.setSize(w,h);
-}
-function renderTrail(dt){
- renderer.setRenderTarget(rtScene);renderer.render(scene,camera);
- accumMat.uniforms.tScene.value=rtScene.texture;
- accumMat.uniforms.tPrev.value=rtRead.texture;
- accumMat.uniforms.uDecay.value=Math.pow(TRAIL,dt*60);
- fsQuad.material=accumMat;renderer.setRenderTarget(rtWrite);renderer.render(fsScene,fsCam);
- copyMat.uniforms.tMap.value=rtWrite.texture;
- fsQuad.material=copyMat;renderer.setRenderTarget(null);renderer.render(fsScene,fsCam);
- const tmp=rtRead;rtRead=rtWrite;rtWrite=tmp;
-}
-sizeTargets();
-// ===========================================================
+  const container = root.querySelector('#ns-canvas');
+  const errorBox = root.querySelector('#ns-error');
+  const infoTitle = root.querySelector('#ns-info-title');
+  const infoText = root.querySelector('#ns-info-text');
 
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.dampingFactor=.055;
-controls.minDistance=9;
-controls.maxDistance=28;
-controls.autoRotate=true;
-controls.autoRotateSpeed=.32;
-controls.target.set(0,0,0);
-scene.add(new THREE.AmbientLight(0xffffff,1.1));
-const sun=new THREE.DirectionalLight(0xffffff,2.8);
-sun.position.set(-6,5,8);
-scene.add(sun);
-const greenLight=new THREE.PointLight(0x76b900,2.5,30);
-greenLight.position.set(5,3,5);
-scene.add(greenLight);
-
-// Star field
-const starPos=[];
-for(let i=0;i<1800;i++){
- const r=35+Math.random()*60;
- const a=Math.random()*Math.PI*2;
- const b=Math.acos(2*Math.random()-1);
- starPos.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));
-}
-const starGeo=new THREE.BufferGeometry();
-starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({
- color:0x9fbd83,size:.095,transparent:true,opacity:.85
-})));
-
-// Earth
-const earthGroup=new THREE.Group();
-scene.add(earthGroup);
-const R=2.48;
-const earthMat=new THREE.MeshPhongMaterial({
- color:0xffffff,specular:0x76b900,shininess:38
-});
-const earth=new THREE.Mesh(new THREE.SphereGeometry(R,96,96),earthMat);
-earthGroup.add(earth);
-const earthGrid=new THREE.Mesh(
- new THREE.SphereGeometry(R*1.003,24,16),
- new THREE.MeshBasicMaterial({
-  color:0x76b900,wireframe:true,transparent:true,opacity:.075
- })
-);
-earthGroup.add(earthGrid);
-
-// Procedural earth texture
-const tc=document.createElement("canvas");
-tc.width=1024;
-tc.height=512;
-const ctx=tc.getContext("2d");
-const ocean=ctx.createLinearGradient(0,0,1024,512);
-ocean.addColorStop(0,"#10230b");
-ocean.addColorStop(.5,"#1d3b0d");
-ocean.addColorStop(1,"#071006");
-ctx.fillStyle=ocean;
-ctx.fillRect(0,0,1024,512);
-
-function continent(points,color){
- ctx.beginPath();
- points.forEach((p,i)=>i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
- ctx.closePath();
- ctx.fillStyle=color;
- ctx.fill();
-}
-const land="#4f850b",land2="#78b900";
-continent([[80,130],[120,90],[180,80],[220,105],[245,140],[220,175],[240,215],[210,260],[180,290],[155,260],[140,220],[110,195],[95,165]],land);
-continent([[225,290],[260,275],[285,300],[290,345],[275,390],[250,430],[225,400],[210,350]],land2);
-continent([[440,100],[475,75],[520,90],[550,120],[590,105],[625,125],[650,155],[620,185],[580,195],[555,230],[520,220],[495,180],[460,170]],land);
-continent([[505,220],[545,230],[565,270],[555,320],[535,365],[510,400],[485,355],[470,305]],land2);
-continent([[650,280],[695,250],[740,265],[775,300],[755,340],[720,355],[680,340]],land);
-continent([[790,180],[835,150],[880,175],[900,210],[865,240],[825,225]],land2);
-
-for(let i=0;i<16000;i++){
- const x=Math.random()*1024;
- const y=Math.random()*512;
- ctx.fillStyle=Math.random()>.5?"rgba(255,255,255,.045)":"rgba(0,0,0,.045)";
- ctx.fillRect(x,y,1+Math.random()*3,1+Math.random()*2);
-}
-const earthTexture=new THREE.CanvasTexture(tc);
-earthTexture.encoding=THREE.sRGBEncoding;
-earthMat.map=earthTexture;
-earthMat.color.set(0xffffff);
-earthMat.needsUpdate=true;
-
-// Clouds
-const cloudCanvas=document.createElement("canvas");
-cloudCanvas.width=1024;
-cloudCanvas.height=512;
-const cc=cloudCanvas.getContext("2d");
-for(let i=0;i<1300;i++){
- const x=Math.random()*1024;
- const y=Math.random()*512;
- const w=10+Math.random()*38;
- const h=2+Math.random()*9;
- cc.fillStyle="rgba(190,235,130,"+(0.045+Math.random()*.12)+")";
- cc.beginPath();
- cc.ellipse(x,y,w,h,Math.random(),0,Math.PI*2);
- cc.fill();
-}
-const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
-const clouds=new THREE.Mesh(
- new THREE.SphereGeometry(R*1.006,96,96),
- new THREE.MeshPhongMaterial({
-  map:cloudTexture,transparent:true,opacity:.25,depthWrite:false
- })
-);
-earthGroup.add(clouds);
-
-// Optical thin-film spectrum overlay
-const iridescenceMat=new THREE.ShaderMaterial({
- uniforms:{
-  uTime:{value:0},
-  uPower:{value:1.12},
-  uLightDir:{value:new THREE.Vector3(.45,.7,1.0)}
- },
- vertexShader:`
-  varying vec3 vN;
-  varying vec3 vP;
-  varying vec2 vUv;
-  void main(){
-   vN=normalize(normalMatrix*normal);
-   vec4 mv=modelViewMatrix*vec4(position,1.0);
-   vP=mv.xyz;
-   vUv=uv;
-   gl_Position=projectionMatrix*mv;
-  }
- `,
- fragmentShader:`
-  uniform float uTime;
-  uniform float uPower;
-  uniform vec3 uLightDir;
-  varying vec3 vN;
-  varying vec3 vP;
-  varying vec2 vUv;
-
-  vec3 spectral(float t){
-   return 0.5+0.5*cos(6.28318*(t+vec3(0.0,0.33,0.67)));
+  if (!window.THREE || !THREE.OrbitControls) {
+    errorBox.style.display = 'flex';
+    errorBox.textContent = 'Three.js could not be loaded. Please refresh the page.';
+    return;
   }
 
-  void main(){
-   vec3 N=normalize(vN);
-   vec3 V=normalize(-vP);
-   vec3 L=normalize(uLightDir);
-   float ndl=max(dot(N,L),0.0);
-   float fres=pow(1.0-max(dot(N,V),0.0),2.25);
-   float angle=1.0-max(dot(N,normalize(L+V)),0.0);
-   float bands=sin((vUv.x*8.0+vUv.y*4.0+angle*3.8)*6.28318);
-   float wave=sin((vUv.x*3.2-vUv.y*2.4+angle*1.9)*6.28318);
-   float hueShift=angle*0.72+bands*0.065+wave*0.035+uTime*0.018;
-   vec3 ir=spectral(hueShift);
-   vec3 deep=spectral(hueShift+0.18);
-   float sheen=0.72+fres*0.55+ndl*0.22;
-   float bandMask=smoothstep(-0.75,0.85,bands);
-   vec3 col=mix(vec3(0.025,0.035,0.085),ir,0.28+bandMask*0.72);
-   col=mix(col,deep,0.30+fres*0.34);
-   col*=sheen*uPower;
-   float stripe=pow(max(0.0,sin((vUv.x*11.0+vUv.y*2.0+angle*4.0)*3.14159)),18.0)*0.24;
-   col+=stripe*vec3(0.65,0.85,1.0);
-   float edge=pow(1.0-abs(vUv.y-0.5)*2.0,0.55);
-   col*=0.72+0.28*edge;
-   col+=fres*vec3(0.48,0.68,1.0)*0.38;
-   gl_FragColor=vec4(col,clamp((0.52+fres*0.20+stripe)*uPower,0.0,0.88));
+  let renderer, scene, camera, controls, animationId;
+  let rtScene, rtRead, rtWrite;
+  let trailMaterial, trailScene, trailCamera;
+  let trailEnabled = true;
+  let resizeObserver;
+
+  const satellites = [];
+  const clock = new THREE.Clock();
+
+  try {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020611);
+
+    camera = new THREE.PerspectiveCamera(
+      45, container.clientWidth / container.clientHeight, 0.1, 1000
+    );
+    camera.position.set(0, 2.5, 8.5);
+
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.045;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.35;
+    controls.minDistance = 4;
+    controls.maxDistance = 15;
+
+    scene.add(new THREE.AmbientLight(0x6688bb, 0.65));
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+    sun.position.set(5, 4, 6);
+    scene.add(sun);
+
+    const blueLight = new THREE.PointLight(0x168cff, 2.0, 20);
+    blueLight.position.set(-5, 1, -4);
+    scene.add(blueLight);
+
+    // 星空背景
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+    for (let i = 0; i < 1800; i++) {
+      starPositions.push(
+        (Math.random() - 0.5) * 90,
+        (Math.random() - 0.5) * 90,
+        (Math.random() - 0.5) * 90
+      );
+    }
+    starGeometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(starPositions, 3)
+    );
+    const stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({
+        color: 0xa8cfff,
+        size: 0.035,
+        transparent: true,
+        opacity: 0.8
+      })
+    );
+    scene.add(stars);
+
+    // 地球
+    const earthGroup = new THREE.Group();
+    scene.add(earthGroup);
+
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(1.55, 64, 64),
+      new THREE.MeshPhongMaterial({
+        color: 0x1765a5,
+        emissive: 0x061d38,
+        shininess: 28,
+        specular: 0x4488bb
+      })
+    );
+    earthGroup.add(earth);
+
+    // 地球表面网格
+    const grid = new THREE.Mesh(
+      new THREE.SphereGeometry(1.565, 36, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0x50caff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.12
+      })
+    );
+    earthGroup.add(grid);
+
+    // 大气层
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.67, 48, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x299eff,
+        transparent: true,
+        opacity: 0.12,
+        side: THREE.BackSide
+      })
+    );
+    earthGroup.add(atmosphere);
+
+    // 云层
+    const clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(1.59, 48, 48),
+      new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.12,
+        wireframe: true
+      })
+    );
+    earthGroup.add(clouds);
+
+    // 轨道和卫星
+    const orbitColors = [0x9b6cff, 0x35d7ff, 0x4c9cff, 0xffb64c];
+    const satelliteGeometry = new THREE.SphereGeometry(0.065, 12, 12);
+    const satelliteNames = [
+      'AI SATELLITE 01',
+      'AI SATELLITE 02',
+      'AI SATELLITE 03',
+      'AI SATELLITE 04',
+      'AI SATELLITE 05',
+      'AI SATELLITE 06',
+      'AI SATELLITE 07',
+      'AI SATELLITE 08'
+    ];
+
+    for (let i = 0; i < 8; i++) {
+      const inclination = (i % 4) * 0.42;
+      const orbitRadius = 2.25 + (i % 3) * 0.32;
+      const orbitGroup = new THREE.Group();
+      orbitGroup.rotation.x = inclination;
+      orbitGroup.rotation.y = i * 0.78;
+      scene.add(orbitGroup);
+
+      const orbit = new THREE.Mesh(
+        new THREE.TorusGeometry(orbitRadius, 0.006, 4, 160),
+        new THREE.MeshBasicMaterial({
+          color: orbitColors[i % orbitColors.length],
+          transparent: true,
+          opacity: 0.36
+        })
+      );
+      orbit.rotation.x = Math.PI / 2;
+      orbitGroup.add(orbit);
+
+      const satellite = new THREE.Mesh(
+        satelliteGeometry,
+        new THREE.MeshBasicMaterial({
+          color: 0x45ddff
+        })
+      );
+
+      const angle = i * Math.PI / 4;
+      satellite.position.set(
+        Math.cos(angle) * orbitRadius,
+        0,
+        Math.sin(angle) * orbitRadius
+      );
+      orbitGroup.add(satellite);
+
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 12, 12),
+        new THREE.MeshBasicMaterial({
+          color: 0x29bfff,
+          transparent: true,
+          opacity: 0.22
+        })
+      );
+      satellite.add(glow);
+
+      satellites.push({
+        group: orbitGroup,
+        mesh: satellite,
+        name: satelliteNames[i],
+        speed: 0.12 + i * 0.012,
+        phase: angle,
+        radius: orbitRadius,
+        selected: false
+      });
+    }
+
+    // 数据传输线和移动数据包
+    const packets = [];
+    for (let i = 0; i < 12; i++) {
+      const packet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: i % 2 ? 0xffc15b : 0x46e7ff
+        })
+      );
+      scene.add(packet);
+      packets.push({
+        mesh: packet,
+        angle: Math.random() * Math.PI * 2,
+        radius: 1.8 + Math.random() * 0.9,
+        speed: 0.4 + Math.random() * 0.5,
+        height: (Math.random() - 0.5) * 1.4
+      });
+    }
+
+    // 残影后处理：使用普通 UnsignedByte 缓冲，避免半浮点兼容问题
+    const rtOptions = {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      depthBuffer: false,
+      stencilBuffer: false
+    };
+
+    function makeTarget(w, h) {
+      return new THREE.WebGLRenderTarget(w, h, rtOptions);
+    }
+
+    rtScene = makeTarget(1, 1);
+    rtRead = makeTarget(1, 1);
+    rtWrite = makeTarget(1, 1);
+
+    trailScene = new THREE.Scene();
+    trailCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const quad = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshBasicMaterial()
+    );
+    trailScene.add(quad);
+
+    trailMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        currentFrame: { value: null },
+        previousFrame: { value: null },
+        decay: { value: 0.935 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          gl_Position = vec4(position,1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D currentFrame;
+        uniform sampler2D previousFrame;
+        uniform float decay;
+        varying vec2 vUv;
+        void main(){
+          vec4 nowColor = texture2D(currentFrame,vUv);
+          vec4 oldColor = texture2D(previousFrame,vUv);
+          gl_FragColor = max(nowColor,oldColor*decay);
+        }
+      `
+    });
+    quad.material = trailMaterial;
+
+    function clearTarget(target) {
+      renderer.setRenderTarget(target);
+      renderer.clear(true, true, true);
+    }
+
+    function resizeTargets(w, h) {
+      const dpr = renderer.getPixelRatio();
+      const rw = Math.max(1, Math.floor(w * dpr));
+      const rh = Math.max(1, Math.floor(h * dpr));
+
+      [rtScene, rtRead, rtWrite].forEach(t => t.setSize(rw, rh));
+
+      clearTarget(rtScene);
+      clearTarget(rtRead);
+      clearTarget(rtWrite);
+      renderer.setRenderTarget(null);
+    }
+
+    resizeTargets(container.clientWidth, container.clientHeight);
+
+    function renderTrail() {
+      if (!trailEnabled) {
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      try {
+        renderer.setRenderTarget(rtScene);
+        renderer.clear();
+        renderer.render(scene, camera);
+
+        trailMaterial.uniforms.currentFrame.value = rtScene.texture;
+        trailMaterial.uniforms.previousFrame.value = rtRead.texture;
+
+        renderer.setRenderTarget(rtWrite);
+        renderer.clear();
+        renderer.render(trailScene, trailCamera);
+
+        renderer.setRenderTarget(null);
+        trailMaterial.uniforms.currentFrame.value = rtWrite.texture;
+        trailMaterial.uniforms.previousFrame.value = rtWrite.texture;
+        renderer.render(trailScene, trailCamera);
+
+        const temp = rtRead;
+        rtRead = rtWrite;
+        rtWrite = temp;
+      } catch (e) {
+        console.warn('Trail effect disabled:', e);
+        trailEnabled = false;
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+      }
+    }
+
+    // 点击卫星
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('pointerdown', function(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(
+        satellites.map(s => s.mesh),
+        false
+      );
+
+      if (hits.length) {
+        const selected = satellites.find(s => s.mesh === hits[0].object);
+        infoTitle.textContent = selected.name;
+        infoText.textContent = 'Orbital AI node · Secure data relay · Active';
+      }
+    });
+
+    // 动画循环
+    function animate() {
+      animationId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const time = clock.elapsedTime;
+
+      earth.rotation.y += dt * 0.055;
+      grid.rotation.y = earth.rotation.y;
+      clouds.rotation.y += dt * 0.075;
+
+      satellites.forEach((s, i) => {
+        s.group.rotation.y += dt * s.speed;
+        s.mesh.rotation.y += dt * 0.8;
+        const pulse = 1 + Math.sin(time * 3 + i) * 0.12;
+        s.mesh.scale.setScalar(pulse);
+      });
+
+      packets.forEach(p => {
+        p.angle += dt * p.speed;
+        p.mesh.position.set(
+          Math.cos(p.angle) * p.radius,
+          p.height + Math.sin(p.angle * 2) * 0.12,
+          Math.sin(p.angle) * p.radius
+        );
+      });
+
+      controls.update();
+      renderTrail();
+    }
+
+    function onResize() {
+      if (!renderer) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      resizeTargets(w, h);
+    }
+
+    resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
+
+    animate();
+
+    window.addEventListener('pagehide', function cleanup() {
+      cancelAnimationFrame(animationId);
+      if (resizeObserver) resizeObserver.disconnect();
+      if (controls) controls.dispose();
+      if (renderer) renderer.dispose();
+      [rtScene, rtRead, rtWrite].forEach(t => t && t.dispose());
+    }, { once: true });
+
+  } catch (err) {
+    console.error('Orbital demo error:', err);
+    errorBox.style.display = 'flex';
+    errorBox.textContent = '3D initialization failed: ' + err.message;
   }
- `,
- transparent:true,
- depthWrite:false,
- side:THREE.FrontSide,
- blending:THREE.NormalBlending
-});
-const opticalEarth=new THREE.Mesh(
- new THREE.SphereGeometry(R*1.014,128,128),
- iridescenceMat
-);
-earthGroup.add(opticalEarth);
-
-// Atmosphere
-const atmosphere=new THREE.Mesh(
- new THREE.SphereGeometry(R*1.075,64,64),
- new THREE.MeshBasicMaterial({
-  color:0x76b900,transparent:true,opacity:.19,
-  side:THREE.BackSide,blending:THREE.AdditiveBlending
- })
-);
-earthGroup.add(atmosphere);
-const atmosphereEdge=new THREE.Mesh(
- new THREE.SphereGeometry(R*1.025,64,64),
- new THREE.MeshBasicMaterial({
-  color:0xa6ed42,transparent:true,opacity:.22,side:THREE.BackSide
- })
-);
-earthGroup.add(atmosphereEdge);
-
-// Satellites
-const satData=[
- {name:"SAT-01 / AI CORE",detail:"Primary AI computing node. Processes Earth observation data in orbit and distributes AI workloads.",pos:[-5.8,2.7,.3]},
- {name:"SAT-02 / EDGE AI",detail:"Edge inference node. Runs AI models close to the data source to reduce communication requirements.",pos:[-3.2,5.4,1]},
- {name:"SAT-03 / DATA RELAY",detail:"Optical relay node. Transfers AI workloads and results between neighboring satellites.",pos:[1.2,5.8,-.8]},
- {name:"SAT-04 / GPU NODE",detail:"Accelerated computing node. Represents parallel AI processing in an orbital computing platform.",pos:[5.5,3.2,.5]},
- {name:"SAT-05 / SENSOR",detail:"Earth observation node. Collects imagery and sensor information and performs preliminary AI analysis.",pos:[5.8,-2.5,1]},
- {name:"SAT-06 / STORAGE",detail:"Distributed storage node. Keeps selected datasets and model information available to the network.",pos:[2.5,-5.5,-.5]},
- {name:"SAT-07 / NETWORK",detail:"Network coordination node. Coordinates routing and task distribution across satellites.",pos:[-2.3,-5.5,.8]},
- {name:"SAT-08 / DOWNLINK",detail:"Ground communication node. Sends processed information back to Earth.",pos:[-5.8,-2.5,-.8]}
-];
-const satGroup=new THREE.Group();
-scene.add(satGroup);
-const satellites=[];
-
-function makeSatellite(data){
- const g=new THREE.Group();
- g.add(new THREE.Mesh(
-  new THREE.BoxGeometry(.48,.38,.5),
-  new THREE.MeshStandardMaterial({color:0x65715b,metalness:.8,roughness:.3})
- ));
- const core=new THREE.Mesh(
-  new THREE.BoxGeometry(.21,.21,.21),
-  new THREE.MeshBasicMaterial({color:0x76b900})
- );
- g.add(core);
- const panelMat=new THREE.MeshStandardMaterial({
-  color:0x24420b,metalness:.65,roughness:.32,emissive:0x183000
- });
- [-1,1].forEach(side=>{
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(.85,.06,.48),panelMat);
-  panel.position.x=side*.75;
-  g.add(panel);
- });
- const halo=new THREE.Mesh(
-  new THREE.TorusGeometry(.53,.014,6,48),
-  new THREE.MeshBasicMaterial({color:0x76b900,transparent:true,opacity:.8})
- );
- halo.rotation.x=Math.PI/2;
- g.add(halo);
- const beacon=new THREE.Mesh(
-  new THREE.SphereGeometry(.095,12,12),
-  new THREE.MeshBasicMaterial({color:0xd8ff9b})
- );
- beacon.position.y=.3;
- g.add(beacon);
- g.position.set(...data.pos);
- g.userData=data;
- g.scale.setScalar(.8);
- satGroup.add(g);
- satellites.push(g);
-}
-satData.forEach(makeSatellite);
-
-// Orbit rings
-const orbitGroup=new THREE.Group();
-scene.add(orbitGroup);
-function makeOrbit(radius,tilt,color){
- const curve=new THREE.EllipseCurve(0,0,radius,radius*.55,0,Math.PI*2,false,0);
- const pts=curve.getPoints(180).map(p=>new THREE.Vector3(p.x,0,p.y));
- const line=new THREE.LineLoop(
-  new THREE.BufferGeometry().setFromPoints(pts),
-  new THREE.LineBasicMaterial({color,transparent:true,opacity:.28})
- );
- line.rotation.x=tilt;
- orbitGroup.add(line);
-}
-makeOrbit(6.6,.5,0x76b900);
-makeOrbit(7.5,-.7,0x527d20);
-makeOrbit(8.4,1.05,0x29451a);
-
-// Laser links
-const pairs=[
- [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],
- [0,2],[1,3],[2,5],[3,5],[4,6],[5,7],[6,0],[7,2]
-];
-const linkGroup=new THREE.Group();
-scene.add(linkGroup);
-const links=[];
-pairs.forEach(pair=>{
- const geo=new THREE.BufferGeometry().setFromPoints([
-  satellites[pair[0]].position.clone(),
-  satellites[pair[1]].position.clone()
- ]);
- const mat=new THREE.LineBasicMaterial({
-  color:0x76b900,transparent:true,opacity:.72,
-  blending:THREE.AdditiveBlending
- });
- const line=new THREE.Line(geo,mat);
- linkGroup.add(line);
- links.push({line,a:pair[0],b:pair[1]});
-});
-
-// Data packets
-const packetGroup=new THREE.Group();
-scene.add(packetGroup);
-const packets=[];
-links.forEach((link,i)=>{
- const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(.075,12,12),
-  new THREE.MeshBasicMaterial({color:0xd8ff9b,toneMapped:false})
- );
- packetGroup.add(mesh);
- packets.push({
-  mesh,link,offset:i/links.length,speed:.14+Math.random()*.12
- });
-});
-
-// Ground uplink
-const groundPos=new THREE.Vector3(-6.5,-3.3,2.4);
-const groundNode=new THREE.Mesh(
- new THREE.IcosahedronGeometry(.22,1),
- new THREE.MeshBasicMaterial({color:0x76b900})
-);
-groundNode.position.copy(groundPos);
-scene.add(groundNode);
-const groundLine=new THREE.Line(
- new THREE.BufferGeometry().setFromPoints([
-  satellites[7].position.clone(),groundPos
- ]),
- new THREE.LineDashedMaterial({
-  color:0x65dfbd,dashSize:.2,gapSize:.12
- })
-);
-groundLine.computeLineDistances();
-scene.add(groundLine);
-
-// Satellite selection
-const raycaster=new THREE.Raycaster();
-const mouse=new THREE.Vector2();
-let downX=0,downY=0,dragged=false;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- downX=e.clientX;
- downY=e.clientY;
- dragged=false;
-});
-renderer.domElement.addEventListener("pointermove",e=>{
- if(Math.abs(e.clientX-downX)>6||Math.abs(e.clientY-downY)>6)dragged=true;
-});
-renderer.domElement.addEventListener("pointerup",e=>{
- if(dragged)return;
- const rect=renderer.domElement.getBoundingClientRect();
- mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
- mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(mouse,camera);
- const hits=raycaster.intersectObjects(satellites,true);
- if(!hits.length)return;
- let obj=hits[0].object;
- while(obj&&!obj.userData.name)obj=obj.parent;
- if(!obj)return;
- satellites.forEach(s=>s.scale.setScalar(s===obj?1:.8));
- const infoTitle=root.querySelector("#ns-info-title");
- const infoText=root.querySelector("#ns-info-text");
- if(infoTitle)infoTitle.textContent=obj.userData.name;
- if(infoText)infoText.textContent=obj.userData.detail;
-});
-
-// Animation
-const clock=new THREE.Clock();
-let running=true,frameId;
-
-function animate(){
- if(!running)return;
- frameId=requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
- earth.rotation.y+=.00065;
- clouds.rotation.y+=.0008;
- iridescenceMat.uniforms.uTime.value=t;
-
- satellites.forEach((s,i)=>{
-  s.rotation.y=Math.sin(t*.4+i)*.13;
-  const halo=s.children.find(c=>c.geometry&&c.geometry.type==="TorusGeometry");
-  if(halo){
-   const scale=1+.08*Math.sin(t*2+i);
-   halo.scale.setScalar(scale);
-  }
- });
-
- packets.forEach((p,i)=>{
-  const a=satellites[p.link.a].position;
-  const b=satellites[p.link.b].position;
-  const k=(t*p.speed+p.offset)%1;
-  p.mesh.position.lerpVectors(a,b,k);
-  const hue=.25+.13*(.5+.5*Math.sin((k+i*.08)*Math.PI*2));
-  p.mesh.material.color.setHSL(hue,.95,.78);
- });
-
- groundNode.scale.setScalar(1+.12*Math.sin(t*2));
- greenLight.intensity=2.3+.5*Math.sin(t*1.5);
- controls.update();
- renderTrail(dt);
-}
-
-function resize(){
- const w=mount.clientWidth;
- const h=mount.clientHeight;
- if(!w||!h)return;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- sizeTargets();
-}
-
-let observer=null;
-if(window.ResizeObserver){
- observer=new ResizeObserver(resize);
- observer.observe(mount);
-}
-window.addEventListener("resize",resize);
-animate();
-
-window.addEventListener("pagehide",()=>{
- running=false;
- cancelAnimationFrame(frameId);
- if(observer)observer.disconnect();
- rtScene.dispose();rtRead.dispose();rtWrite.dispose();
- renderer.dispose();
-});
 })();
+</script>
