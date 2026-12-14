@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ivan Matrix</title>
+    <title>My Homepage</title>
     <meta name="description" content="My personal card collection">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <!-- 网站标题 -->
     <header class="site-header">
-        <h1>Ivan Matrix</h1>
+        <h1>My Homepage</h1>
         <p>Welcome to my collection</p>
     </header>
 
@@ -24,7 +24,7 @@
 
     <!-- 页脚 -->
     <footer class="site-footer">
-        <p>© Ivan Matrix</p>
+        <p>© My Homepage</p>
     </footer>
 
     <script>
@@ -211,137 +211,5 @@
 
     loadCards();
     </script>
-</body>
-</html>
-
-<nav class="pagination" id="pagination"></nav>
-
-<!-- 自动读取 GitHub Cards -->
-<script>
-const USERNAME = "IvanMatrix";
-const REPOSITORY = "IvanMatrix.github.io";
-const BRANCH = "main";
-const CARD_FOLDER = "cards";
-
-const PAGE_SIZE = 4;
-
-const container = document.getElementById("cardContainer");
-const pagination = document.getElementById("pagination");
-
-let allCards = [];
-let currentPage = 1;
-
-async function loadCards() {
-    try {
-        const apiURL =
-            `https://api.github.com/repos/${USERNAME}/${REPOSITORY}/contents/${CARD_FOLDER}?ref=${BRANCH}`;
-
-        const response = await fetch(apiURL);
-
-        if (!response.ok) {
-            throw new Error(`GitHub API error: ${response.status}`);
-        }
-
-        const files = await response.json();
-
-        allCards = files
-            .filter(file =>
-                file.type === "file" &&
-                file.name.toLowerCase().endsWith(".html")
-            )
-            .sort((a, b) =>
-                a.name.localeCompare(
-                    b.name,
-                    undefined,
-                    { numeric: true }
-                )
-            );
-
-        if (allCards.length === 0) {
-            container.innerHTML = "<p>No cards found.</p>";
-            return;
-        }
-
-        renderPage();
-
-    } catch (error) {
-        console.error(error);
-        container.innerHTML =
-            `<div class="error">Cards could not be loaded: ${error.message}</div>`;
-    }
-}
-
-function renderPage() {
-    const totalPages = Math.ceil(allCards.length / PAGE_SIZE);
-
-    currentPage = Math.min(currentPage, totalPages);
-
-    const start = (currentPage - 1) * PAGE_SIZE;
-    const pageCards = allCards.slice(start, start + PAGE_SIZE);
-
-    container.innerHTML = "";
-
-    pageCards.forEach(file => {
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const iframe = document.createElement("iframe");
-
-        iframe.src =
-            `https://${USERNAME.toLowerCase()}.github.io/${CARD_FOLDER}/${encodeURIComponent(file.name)}`;
-
-        iframe.loading = "lazy";
-        iframe.title = file.name;
-
-        card.appendChild(iframe);
-        container.appendChild(card);
-    });
-
-    renderPagination(totalPages);
-}
-
-function renderPagination(totalPages) {
-    pagination.innerHTML = "";
-
-    if (totalPages <= 1) return;
-
-    function addButton(text, page, disabled = false, active = false) {
-        const button = document.createElement("button");
-
-        button.textContent = text;
-        button.disabled = disabled;
-
-        if (active) button.classList.add("active");
-
-        button.addEventListener("click", () => {
-            currentPage = page;
-            renderPage();
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-        });
-
-        pagination.appendChild(button);
-    }
-
-    addButton("上一页", currentPage - 1, currentPage === 1);
-
-    for (let page = 1; page <= totalPages; page++) {
-        addButton(
-            page,
-            page,
-            false,
-            page === currentPage
-        );
-    }
-
-    addButton("下一页", currentPage + 1, currentPage === totalPages);
-}
-
-loadCards();
-</script>
-
 </body>
 </html>
