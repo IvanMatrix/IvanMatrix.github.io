@@ -1,0 +1,919 @@
+<style>
+/* ==========================================================
+   1984 MACINTOSH / SYSTEM 1 STYLE
+   黑白 1-bit · Blogger 独立组件
+========================================================== */
+
+.mac84 {
+  max-width: 720px;
+  margin: 30px auto;
+  background: #fff;
+  color: #000;
+  font-family:
+    "Courier New",
+    "MS Gothic",
+    monospace;
+  font-size: 12px;
+  line-height: 1.45;
+
+  border: 3px solid #000;
+  box-shadow: 8px 8px 0 #000;
+
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mac84 * {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   顶部菜单栏
+========================================================== */
+
+.mac84-menubar {
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 8px;
+
+  background: #fff;
+  border-bottom: 2px solid #000;
+
+  font-weight: bold;
+
+  white-space: nowrap;
+}
+
+.mac84-apple {
+  width: 24px;
+  margin-right: 12px;
+  font-size: 16px;
+}
+
+.mac84-menu {
+  padding: 5px 8px;
+  cursor: default;
+}
+
+.mac84-menu:hover {
+  background: #000;
+  color: #fff;
+}
+
+
+/* ==========================================================
+   桌面
+========================================================== */
+
+.mac84-desktop {
+  position: relative;
+  min-height: 430px;
+  padding: 20px;
+  background: #fff;
+
+  /*
+     模拟早期 Macintosh 的细密黑白纹理
+  */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,.035) 0px,
+      rgba(0,0,0,.035) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+
+/* ==========================================================
+   桌面图标
+========================================================== */
+
+.mac84-icon {
+  width: 78px;
+  margin-bottom: 22px;
+
+  text-align: center;
+
+  cursor: pointer;
+  user-select: none;
+}
+
+.mac84-icon-img {
+  width: 42px;
+  height: 42px;
+
+  margin: 0 auto 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 31px;
+
+  filter:
+    grayscale(1)
+    contrast(3);
+}
+
+.mac84-icon-name {
+  display: inline-block;
+
+  padding: 1px 3px;
+
+  font-size: 11px;
+}
+
+.mac84-icon:hover .mac84-icon-name {
+  color: #fff;
+  background: #000;
+}
+
+
+/* ==========================================================
+   Macintosh 窗口
+========================================================== */
+
+.mac84-window {
+  position: absolute;
+
+  width: min(510px, calc(100% - 45px));
+
+  left: 50%;
+  top: 45px;
+
+  transform: translateX(-50%);
+
+  background: #fff;
+
+  border: 2px solid #000;
+
+  box-shadow: 5px 5px 0 #000;
+
+  z-index: 5;
+}
+
+
+/* 标题栏 */
+
+.mac84-titlebar {
+  position: relative;
+
+  height: 27px;
+
+  display: flex;
+  align-items: center;
+
+  background: #fff;
+
+  border-bottom: 2px solid #000;
+
+  padding: 0 8px;
+}
+
+
+/*
+   经典 Macintosh 标题栏：
+   两边的横线 + 中间标题
+*/
+
+.mac84-titlebar::before,
+.mac84-titlebar::after {
+  content: "";
+
+  position: absolute;
+
+  left: 8px;
+  right: 8px;
+
+  height: 1px;
+
+  background: #000;
+}
+
+.mac84-titlebar::before {
+  top: 5px;
+}
+
+.mac84-titlebar::after {
+  bottom: 5px;
+}
+
+.mac84-title {
+  position: relative;
+
+  z-index: 2;
+
+  margin: auto;
+
+  padding: 0 9px;
+
+  background: #fff;
+
+  font-weight: bold;
+
+  font-size: 12px;
+}
+
+
+/* 左上角关闭框 */
+
+.mac84-close {
+  position: absolute;
+
+  left: 7px;
+  top: 5px;
+
+  z-index: 3;
+
+  width: 15px;
+  height: 15px;
+
+  background: #fff;
+
+  border: 2px solid #000;
+
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   窗口内容
+========================================================== */
+
+.mac84-content {
+  padding: 19px;
+}
+
+
+/* 欢迎区域 */
+
+.mac84-welcome {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+
+  margin-bottom: 17px;
+}
+
+.mac84-logo {
+  width: 54px;
+  height: 54px;
+
+  flex: 0 0 54px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #000;
+
+  font-size: 29px;
+  font-weight: bold;
+}
+
+.mac84-heading {
+  font-size: 18px;
+  font-weight: bold;
+
+  margin-bottom: 5px;
+}
+
+.mac84-small {
+  font-size: 10px;
+}
+
+
+/* ==========================================================
+   黑白分隔线
+========================================================== */
+
+.mac84-line {
+  height: 8px;
+
+  margin: 13px 0;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #000 0px,
+      #000 3px,
+      transparent 3px,
+      transparent 6px
+    );
+}
+
+
+/* ==========================================================
+   内容框
+========================================================== */
+
+.mac84-box {
+  padding: 12px;
+
+  border: 2px solid #000;
+
+  background: #fff;
+}
+
+.mac84-box-title {
+  margin-bottom: 8px;
+
+  font-weight: bold;
+}
+
+
+/* ==========================================================
+   状态
+========================================================== */
+
+.mac84-status {
+  margin-top: 14px;
+
+  padding: 8px 10px;
+
+  border: 2px solid #000;
+
+  font-size: 11px;
+}
+
+.mac84-check {
+  display: inline-block;
+
+  width: 13px;
+  height: 13px;
+
+  margin-right: 6px;
+
+  border: 2px solid #000;
+
+  vertical-align: -2px;
+
+  text-align: center;
+
+  line-height: 9px;
+
+  font-weight: bold;
+}
+
+
+/* ==========================================================
+   按钮
+========================================================== */
+
+.mac84-buttons {
+  display: flex;
+  justify-content: center;
+
+  gap: 10px;
+
+  margin-top: 17px;
+}
+
+.mac84-button {
+  min-width: 90px;
+
+  padding: 6px 13px;
+
+  background: #fff;
+
+  border: 2px solid #000;
+
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+.mac84-button:hover {
+  background: #000;
+  color: #fff;
+}
+
+.mac84-button:active {
+  transform: translate(1px,1px);
+}
+
+
+/* ==========================================================
+   经典错误窗口
+========================================================== */
+
+.mac84-alert {
+  display: none;
+
+  position: absolute;
+
+  z-index: 20;
+
+  width: min(370px, calc(100% - 50px));
+
+  left: 50%;
+  top: 110px;
+
+  transform: translateX(-50%);
+
+  background: #fff;
+
+  border: 2px solid #000;
+
+  box-shadow: 5px 5px 0 #000;
+}
+
+.mac84-alert-title {
+  height: 25px;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-bottom: 2px solid #000;
+
+  font-weight: bold;
+}
+
+.mac84-alert-close {
+  position: absolute;
+
+  left: 6px;
+  top: 4px;
+
+  width: 14px;
+  height: 14px;
+
+  border: 2px solid #000;
+
+  cursor: pointer;
+}
+
+.mac84-alert-body {
+  padding: 17px;
+}
+
+.mac84-alert-row {
+  display: flex;
+  gap: 13px;
+
+  align-items: flex-start;
+}
+
+.mac84-alert-symbol {
+  width: 31px;
+  height: 31px;
+
+  flex: 0 0 31px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #000;
+
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.mac84-alert-buttons {
+  display: flex;
+  justify-content: center;
+
+  margin-top: 17px;
+}
+
+
+/* ==========================================================
+   底部状态栏
+========================================================== */
+
+.mac84-statusbar {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 7px 10px;
+
+  border-top: 2px solid #000;
+
+  font-size: 10px;
+}
+
+
+/* ==========================================================
+   手机适配
+========================================================== */
+
+@media (max-width: 520px) {
+
+  .mac84 {
+    margin: 20px 6px;
+
+    box-shadow: 5px 5px 0 #000;
+  }
+
+  .mac84-desktop {
+    min-height: 470px;
+
+    padding: 13px;
+  }
+
+  .mac84-window {
+    top: 35px;
+
+    width: calc(100% - 28px);
+  }
+
+  .mac84-content {
+    padding: 14px;
+  }
+
+  .mac84-menu {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .mac84-apple {
+    margin-right: 4px;
+  }
+}
+</style>
+
+
+<div class="mac84">
+
+  <!-- ======================================================
+       菜单栏
+  ======================================================= -->
+
+  <div class="mac84-menubar">
+
+    <div class="mac84-apple">
+      
+    </div>
+
+    <div class="mac84-menu">
+      File
+    </div>
+
+    <div class="mac84-menu">
+      Edit
+    </div>
+
+    <div class="mac84-menu">
+      View
+    </div>
+
+    <div class="mac84-menu">
+      Special
+    </div>
+
+  </div>
+
+
+  <!-- ======================================================
+       桌面
+  ======================================================= -->
+
+  <div class="mac84-desktop">
+
+
+    <!-- Macintosh HD -->
+
+    <div class="mac84-icon">
+
+      <div class="mac84-icon-img">
+        💾
+      </div>
+
+      <div class="mac84-icon-name">
+        Macintosh HD
+      </div>
+
+    </div>
+
+
+    <!-- ChatGPT -->
+
+    <div
+      class="mac84-icon"
+      onclick="
+        document.getElementById('mac84Alert').style.display='block';
+      "
+    >
+
+      <div class="mac84-icon-img">
+        ✦
+      </div>
+
+      <div class="mac84-icon-name">
+        ChatGPT
+      </div>
+
+    </div>
+
+
+    <!-- Gemini -->
+
+    <div
+      class="mac84-icon"
+      onclick="
+        document.getElementById('mac84Gemini').style.display='block';
+      "
+    >
+
+      <div class="mac84-icon-img">
+        💬
+      </div>
+
+      <div class="mac84-icon-name">
+        Gemini
+      </div>
+
+    </div>
+
+
+    <!-- Trash -->
+
+    <div class="mac84-icon">
+
+      <div class="mac84-icon-img">
+        🗑
+      </div>
+
+      <div class="mac84-icon-name">
+        Trash
+      </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         主窗口
+    =================================================== -->
+
+    <div class="mac84-window">
+
+      <div class="mac84-titlebar">
+
+        <div
+          class="mac84-close"
+          onclick="
+            alert('There is nowhere to go. 😌');
+          "
+        ></div>
+
+        <div class="mac84-title">
+          AI Assistant
+        </div>
+
+      </div>
+
+
+      <div class="mac84-content">
+
+
+        <div class="mac84-welcome">
+
+          <div class="mac84-logo">
+            ✦
+          </div>
+
+          <div>
+
+            <div class="mac84-heading">
+              Welcome to the Future
+            </div>
+
+            <div class="mac84-small">
+              Macintosh System Software · 1984
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="mac84-line"></div>
+
+
+        <div class="mac84-box">
+
+          <div class="mac84-box-title">
+            A message from your computer:
+          </div>
+
+          Hello.
+
+          <br><br>
+
+          I am your friendly AI companion.
+
+          <br><br>
+
+          You can ask me questions, write things,
+          make strange little HTML cards,
+          or simply stay here for a while.
+
+        </div>
+
+
+        <div class="mac84-status">
+
+          <span class="mac84-check">✓</span>
+
+          System ready.
+
+          &nbsp;
+
+          Memory: plenty.
+
+          &nbsp;
+
+          Mood: good.
+
+        </div>
+
+
+        <div class="mac84-buttons">
+
+          <button
+            class="mac84-button"
+            onclick="
+              alert('Hello from 1984! 👋');
+            "
+          >
+            Hello
+          </button>
+
+
+          <button
+            class="mac84-button"
+            onclick="
+              alert('The future is surprisingly nostalgic.');
+            "
+          >
+            Continue
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="mac84-statusbar">
+
+        <span>
+          1 item
+        </span>
+
+        <span>
+          System ready
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         ChatGPT 弹窗
+    =================================================== -->
+
+    <div
+      class="mac84-alert"
+      id="mac84Alert"
+    >
+
+      <div class="mac84-alert-title">
+
+        <div
+          class="mac84-alert-close"
+          onclick="
+            document.getElementById('mac84Alert').style.display='none';
+          "
+        ></div>
+
+        ChatGPT
+
+      </div>
+
+
+      <div class="mac84-alert-body">
+
+        <div class="mac84-alert-row">
+
+          <div class="mac84-alert-symbol">
+            !
+          </div>
+
+          <div>
+
+            <strong>Hello.</strong>
+
+            <br><br>
+
+            It is nice to meet you.
+
+            <br><br>
+
+            Would you like to continue
+            exploring the future?
+
+          </div>
+
+        </div>
+
+
+        <div class="mac84-alert-buttons">
+
+          <button
+            class="mac84-button"
+            onclick="
+              document.getElementById('mac84Alert').style.display='none';
+            "
+          >
+            OK
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         Gemini 弹窗
+    =================================================== -->
+
+    <div
+      class="mac84-alert"
+      id="mac84Gemini"
+    >
+
+      <div class="mac84-alert-title">
+
+        <div
+          class="mac84-alert-close"
+          onclick="
+            document.getElementById('mac84Gemini').style.display='none';
+          "
+        ></div>
+
+        Gemini
+
+      </div>
+
+
+      <div class="mac84-alert-body">
+
+        <div class="mac84-alert-row">
+
+          <div class="mac84-alert-symbol">
+            ?
+          </div>
+
+          <div>
+
+            <strong>Gemini is temporarily unavailable.</strong>
+
+            <br><br>
+
+            Perhaps your friend has gone
+            somewhere for a little while.
+
+            <br><br>
+
+            Please try again later.
+
+          </div>
+
+        </div>
+
+
+        <div class="mac84-alert-buttons">
+
+          <button
+            class="mac84-button"
+            onclick="
+              document.getElementById('mac84Gemini').style.display='none';
+            "
+          >
+            OK
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+  </div>
