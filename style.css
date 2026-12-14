@@ -1,7 +1,7 @@
 
-/* ==============================
-   全局基础样式
-============================== */
+/* =====================================
+   全局
+===================================== */
 
 * {
     margin: 0;
@@ -28,90 +28,64 @@ body {
 }
 
 
-/* ==============================
+/* =====================================
    网站标题
-============================== */
+===================================== */
 
 .site-header {
     text-align: center;
-
-    padding: 35px 15px 25px;
-
+    padding: 30px 15px 22px;
     background: #fff;
 }
 
 .site-header h1 {
     font-size: 30px;
     font-weight: 700;
-
     letter-spacing: 1px;
-
     color: #222;
 }
 
 .site-header p {
     margin-top: 8px;
-
     font-size: 14px;
-
     color: #999;
 }
 
 
-/* ==============================
-   双列瀑布流容器
-============================== */
+/* =====================================
+   瀑布流主容器
+===================================== */
 
 .card-container {
+    position: relative;
 
-    display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-    align-items: start;
-
-    gap: 12px;
+    display: block;
 
     width: 100%;
-
     max-width: 1100px;
 
     margin: 0 auto;
 
-    padding: 15px 12px 25px;
+    padding: 12px;
 
+    column-gap: 12px;
+    row-gap: 12px;
+
+    box-sizing: border-box;
 }
 
 
-/* ==============================
-   瀑布流左右两列
-============================== */
-
-.card-column {
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: stretch;
-
-    gap: 12px;
-
-    min-width: 0;
-
-}
-
-
-/* ==============================
-   单张卡片
-============================== */
+/* =====================================
+   独立卡片
+===================================== */
 
 .card {
+    position: absolute;
+
+    top: 0;
+    left: 0;
 
     width: 100%;
-
-    min-width: 0;
 
     height: auto;
 
@@ -125,30 +99,17 @@ body {
         0 2px 8px rgba(0, 0, 0, 0.045);
 
     transition:
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
+        top 0.25s ease,
+        left 0.25s ease;
 
 }
 
 
-/* 鼠标悬停效果 */
-
-.card:hover {
-
-    box-shadow:
-        0 5px 16px rgba(0, 0, 0, 0.09);
-
-    transform: translateY(-2px);
-
-}
-
-
-/* ==============================
-   iframe 卡片内容
-============================== */
+/* =====================================
+   iframe
+===================================== */
 
 .card iframe {
-
     display: block;
 
     width: 100%;
@@ -158,18 +119,15 @@ body {
     border: none;
 
     overflow: hidden;
-
 }
 
 
-/* ==============================
-   加载提示
-============================== */
+/* =====================================
+   加载和空内容
+===================================== */
 
-.loading {
-
-    grid-column: 1 / -1;
-
+.loading,
+.empty {
     text-align: center;
 
     padding: 60px 20px;
@@ -177,37 +135,17 @@ body {
     color: #999;
 
     font-size: 14px;
-
 }
 
 
-/* ==============================
-   空内容提示
-============================== */
-
-.empty {
-
-    grid-column: 1 / -1;
-
-    text-align: center;
-
-    padding: 60px 20px;
-
-    color: #999;
-
-}
-
-
-/* ==============================
-   分页区域
-============================== */
+/* =====================================
+   分页
+===================================== */
 
 .pagination {
-
     display: flex;
 
     justify-content: center;
-
     align-items: center;
 
     flex-wrap: wrap;
@@ -215,16 +153,10 @@ body {
     gap: 8px;
 
     padding: 20px 12px 35px;
-
 }
 
-
-/* 分页按钮 */
-
 .pagination button {
-
     min-width: 38px;
-
     height: 36px;
 
     padding: 0 12px;
@@ -242,49 +174,29 @@ body {
     cursor: pointer;
 
     transition: all 0.2s ease;
-
 }
-
-
-/* 鼠标悬停 */
 
 .pagination button:hover:not(:disabled) {
-
     background: #f0f0f0;
-
 }
-
-
-/* 当前页 */
 
 .pagination button.active {
-
     background: #222;
-
     color: #fff;
-
     border-color: #222;
-
 }
-
-
-/* 禁用按钮 */
 
 .pagination button:disabled {
-
     opacity: 0.35;
-
     cursor: not-allowed;
-
 }
 
 
-/* ==============================
+/* =====================================
    页脚
-============================== */
+===================================== */
 
 .site-footer {
-
     text-align: center;
 
     padding: 20px 15px 30px;
@@ -292,144 +204,81 @@ body {
     color: #aaa;
 
     font-size: 12px;
-
-    background: transparent;
-
 }
 
 
-/* ==============================
-   平板适配
-============================== */
+/* =====================================
+   平板
+===================================== */
 
 @media (min-width: 601px) and (max-width: 900px) {
 
     .card-container {
-
-        gap: 10px;
-
-        padding: 12px;
-
-    }
-
-    .card-column {
-
-        gap: 10px;
-
+        padding: 10px;
+        column-gap: 10px;
+        row-gap: 10px;
     }
 
 }
 
 
-/* ==============================
-   手机适配
-============================== */
+/* =====================================
+   手机
+===================================== */
 
 @media (max-width: 600px) {
 
     .site-header {
-
-        padding: 25px 12px 18px;
-
+        padding: 24px 12px 18px;
     }
 
     .site-header h1 {
-
         font-size: 25px;
-
     }
 
     .site-header p {
-
         font-size: 13px;
-
     }
-
 
     .card-container {
-
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
-        gap: 8px;
-
-        padding: 8px 8px 20px;
-
+        padding: 8px;
+        column-gap: 8px;
+        row-gap: 8px;
     }
-
-
-    .card-column {
-
-        gap: 8px;
-
-    }
-
 
     .card {
-
         border-radius: 9px;
-
-        box-shadow:
-            0 1px 5px rgba(0, 0, 0, 0.04);
-
     }
-
-
-    .card:hover {
-
-        transform: none;
-
-    }
-
 
     .pagination {
-
         gap: 6px;
-
         padding: 15px 8px 25px;
-
     }
 
-
     .pagination button {
-
         min-width: 34px;
-
         height: 34px;
-
         padding: 0 9px;
-
         font-size: 12px;
-
     }
 
 }
 
 
-/* ==============================
-   超窄屏幕适配
-============================== */
+/* =====================================
+   超窄屏幕
+===================================== */
 
 @media (max-width: 350px) {
 
     .card-container {
-
-        gap: 6px;
-
         padding: 6px;
-
-    }
-
-    .card-column {
-
-        gap: 6px;
-
+        column-gap: 6px;
+        row-gap: 6px;
     }
 
     .card {
-
         border-radius: 7px;
-
     }
 
 }
