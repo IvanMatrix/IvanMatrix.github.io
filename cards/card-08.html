@@ -1,0 +1,417 @@
+<div id="liquid-metal-39">
+  <style>
+    #liquid-metal-39 {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      color: #e8e8e3;
+      background: #090a0a;
+      font-family: Arial, sans-serif;
+      isolation: isolate;
+    }
+    #liquid-metal-39 * { box-sizing: border-box; }
+    #liquid-metal-39 .lm-head {
+      padding: 23px 6% 18px;
+      border-bottom: 1px solid #292a28;
+    }
+    #liquid-metal-39 .lm-eyebrow {
+      font: 10px/1.8 monospace;
+      letter-spacing: 2px;
+      color: #bdb6a5;
+    }
+    #liquid-metal-39 h2 {
+      margin: 13px 0 8px;
+      font-size: clamp(26px,5vw,43px);
+      font-weight: 300;
+      letter-spacing: 3px;
+      color: #eeeae1;
+    }
+    #liquid-metal-39 .lm-sub {
+      color: #8b8d88;
+      font-size: 11px;
+      line-height: 1.9;
+    }
+    #liquid-metal-39 .lm-stage {
+      height: clamp(320px,65vw,480px);
+      position: relative;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    #liquid-metal-39 .lm-stage:active { cursor: grabbing; }
+    #liquid-metal-39 canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #liquid-metal-39 .lm-tip {
+      position: absolute;
+      left: 0; right: 0; bottom: 20px;
+      text-align: center;
+      color: #777b77;
+      font: 9px monospace;
+      letter-spacing: 1px;
+      pointer-events: none;
+    }
+    #liquid-metal-39 .lm-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 20px 6%;
+      border-top: 1px solid #292a28;
+    }
+    #liquid-metal-39 .lm-name {
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+    #liquid-metal-39 .lm-desc {
+      margin-top: 7px;
+      color: #92948e;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+    #liquid-metal-39 .lm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #liquid-metal-39 button {
+      padding: 10px 12px;
+      color: #e4e2d9;
+      background: transparent;
+      border: 1px solid #4a4b46;
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    #liquid-metal-39 button:hover {
+      color: #101110;
+      background: #e4e2d9;
+    }
+    #liquid-metal-39 .lm-controls {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 20px;
+      padding: 20px 6% 25px;
+      border-top: 1px solid #292a28;
+    }
+    #liquid-metal-39 .lm-control-label {
+      color: #a5a69f;
+      font: 10px/1.8 monospace;
+    }
+    #liquid-metal-39 output { color: #d8ccb2; }
+    #liquid-metal-39 input {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      accent-color: #cfc7b5;
+      cursor: pointer;
+    }
+    #liquid-metal-39 .lm-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 6% 20px;
+      border-top: 1px solid #292a28;
+      color: #666962;
+      font: 8px monospace;
+      letter-spacing: 1px;
+    }
+    @media(max-width:480px) {
+      #liquid-metal-39 .lm-controls { gap: 12px; padding-left: 5%; padding-right: 5%; }
+      #liquid-metal-39 .lm-control-label { font-size: 9px; }
+      #liquid-metal-39 .lm-info { padding-left: 5%; padding-right: 5%; }
+      #liquid-metal-39 .lm-head { padding-left: 5%; padding-right: 5%; }
+      #liquid-metal-39 .lm-actions { width: 100%; }
+      #liquid-metal-39 .lm-foot { font-size: 7px; }
+    }
+  </style>
+
+  <div class="lm-head">
+    <div class="lm-eyebrow">OBJECT Nº 039 / MATERIAL STUDY</div>
+    <h2>液态金属雕塑</h2>
+    <div class="lm-sub">一种没有固定形状的物质。<br>LIQUID CHROME · FORM IN MOTION</div>
+  </div>
+
+  <div class="lm-stage">
+    <canvas aria-label="互动液态金属雕塑"></canvas>
+    <div class="lm-tip">DRAG TO ROTATE · TAP TO DISTURB</div>
+  </div>
+
+  <div class="lm-info">
+    <div>
+      <div class="lm-name">未命名的流体</div>
+      <div class="lm-desc">拖动雕塑，点击画面，让金属泛起涟漪。</div>
+    </div>
+    <div class="lm-actions">
+      <button type="button" data-action="disturb">注入扰动 ↗</button>
+      <button type="button" data-action="reset">重置视角</button>
+    </div>
+  </div>
+
+  <div class="lm-controls">
+    <label>
+      <div class="lm-control-label">形态张力 <output data-value="form">68%</output></div>
+      <input type="range" min="0" max="100" value="68" data-param="form">
+    </label>
+    <label>
+      <div class="lm-control-label">流动速度 <output data-value="speed">35%</output></div>
+      <input type="range" min="0" max="100" value="35" data-param="speed">
+    </label>
+    <label>
+      <div class="lm-control-label">反射强度 <output data-value="light">82%</output></div>
+      <input type="range" min="0" max="100" value="82" data-param="light">
+    </label>
+  </div>
+
+  <div class="lm-foot">
+    <span>AN EXPERIMENT IN PERCEPTION</span>
+    <span>NO FIXED SHAPE</span>
+  </div>
+
+  <script>
+  (() => {
+    const root = document.getElementById('liquid-metal-39');
+    if (!root || root.dataset.started) return;
+    root.dataset.started = 'yes';
+
+    const canvas = root.querySelector('canvas');
+    const stage = root.querySelector('.lm-stage');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w=1,h=1,dpr=1,t=0;
+    let form=.68,speed=.35,light=.82;
+    let rx=-.18,ry=.25,trx=rx,tryy=ry;
+    let px=.5,py=.5,drag=false,lx=0,ly=0;
+    let ripples=[];
+    let raf=0;
+
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const mix=(a,b,k)=>a+(b-a)*k;
+
+    function resize(){
+      const r=stage.getBoundingClientRect();
+      w=Math.max(1,r.width);
+      h=Math.max(1,r.height);
+      dpr=Math.min(devicePixelRatio||1,1.5);
+      canvas.width=Math.round(w*dpr);
+      canvas.height=Math.round(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    function ripple(x,y){
+      ripples.push({x,y,r:0,a:1});
+      if(ripples.length>10)ripples.shift();
+    }
+
+    canvas.addEventListener('pointerdown',e=>{
+      drag=true;lx=e.clientX;ly=e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      const r=canvas.getBoundingClientRect();
+      px=clamp((e.clientX-r.left)/r.width,0,1);
+      py=clamp((e.clientY-r.top)/r.height,0,1);
+      if(drag){
+        trx=clamp(trx+(e.clientY-ly)*.008,-1.2,1.2);
+        tryy+=(e.clientX-lx)*.008;
+        lx=e.clientX;ly=e.clientY;
+      }
+    });
+    function release(e){
+      if(!drag)return;
+      drag=false;
+      const r=canvas.getBoundingClientRect();
+      ripple(e.clientX-r.left,e.clientY-r.top);
+    }
+    canvas.addEventListener('pointerup',release);
+    canvas.addEventListener('pointercancel',()=>drag=false);
+
+    root.querySelectorAll('[data-param]').forEach(input=>{
+      input.addEventListener('input',()=>{
+        const val=Number(input.value);
+        root.querySelector('[data-value="'+input.dataset.param+'"]').textContent=val+'%';
+        if(input.dataset.param==='form')form=val/100;
+        if(input.dataset.param==='speed')speed=val/100;
+        if(input.dataset.param==='light')light=val/100;
+      });
+    });
+
+    root.querySelector('[data-action="disturb"]').addEventListener('click',()=>{
+      ripple(w*(.25+Math.random()*.5),h*(.25+Math.random()*.5));
+      tryy+=(Math.random()-.5)*.7;
+      trx+=(Math.random()-.5)*.3;
+    });
+    root.querySelector('[data-action="reset"]').addEventListener('click',()=>{
+      trx=-.18;tryy=.25;rx=trx;ry=tryy;
+      ripple(w*.5,h*.5);
+    });
+
+    function point(u,v){
+      const a=u*Math.PI*2,b=v*Math.PI;
+      const lobes=1
+        +form*.19*Math.sin(3*a+t*.6)*Math.sin(2*b)
+        +form*.13*Math.cos(5*a-t*.3)*Math.sin(3*b)
+        +form*.09*Math.sin(2*a+3*b+t*.2);
+      let x=Math.sin(b)*Math.cos(a)*lobes;
+      let y=Math.cos(b)*lobes;
+      let z=Math.sin(b)*Math.sin(a)*lobes;
+
+      const c=Math.cos(ry),s=Math.sin(ry);
+      const xx=x*c-z*s,zz=x*s+z*c;
+      const c2=Math.cos(rx),s2=Math.sin(rx);
+      const yy=y*c2-zz*s2,zzz=y*s2+zz*c2;
+      return {x:xx,y:yy,z:zzz};
+    }
+
+    function project(p,cx,cy,S){
+      const k=3.4/(3.4-p.z*.7);
+      return {x:cx+p.x*S*k,y:cy+p.y*S*k,z:p.z,k};
+    }
+
+    function normal(u,v){
+      const e=.003,p=point(u,v),a=point(u+e,v),b=point(u,v+e);
+      const ax=a.x-p.x,ay=a.y-p.y,az=a.z-p.z;
+      const bx=b.x-p.x,by=b.y-p.y,bz=b.z-p.z;
+      let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;
+      const n=Math.hypot(x,y,z)||1;
+      return {x:x/n,y:y/n,z:z/n};
+    }
+
+    function color(n){
+      const lx=-.4+(px-.5)*.9;
+      const ly=-.6+(py-.5)*.7;
+      const dot=n.x*lx+n.y*ly+n.z*.75;
+      const facing=(n.z+1)*.5;
+      const bands=Math.pow(Math.max(0,Math.cos(dot*3.4+n.y*4+t*.2)),6);
+      const glint=Math.pow(Math.max(0,Math.sin(dot*5+n.x*3)),12);
+      const v=clamp((.12+.36*facing+.3*Math.max(0,dot)+.43*bands+.22*glint)*(.4+light),0,1.1);
+      return `rgb(${clamp(22+v*225,0,255)|0},${clamp(25+v*224,0,255)|0},${clamp(26+v*215,0,255)|0})`;
+    }
+
+    function background(){
+      ctx.fillStyle='#090a0a';
+      ctx.fillRect(0,0,w,h);
+      const g=ctx.createRadialGradient(w*.5,h*.48,0,w*.5,h*.48,Math.max(w,h)*.7);
+      g.addColorStop(0,'rgba(112,119,114,.19)');
+      g.addColorStop(.45,'rgba(49,53,50,.07)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;
+      ctx.fillRect(0,0,w,h);
+
+      const floor=ctx.createRadialGradient(w*.5,h*.79,0,w*.5,h*.79,w*.32);
+      floor.addColorStop(0,'rgba(210,214,207,.10)');
+      floor.addColorStop(1,'rgba(210,214,207,0)');
+      ctx.fillStyle=floor;
+      ctx.fillRect(0,h*.65,w,h*.25);
+    }
+
+    function drawMetal(){
+      const cx=w*.5+(px-.5)*w*.035,cy=h*.47;
+      const S=Math.min(w*.31,h*.39);
+      const nu=108,nv=68,rows=[],faces=[];
+
+      for(let j=0;j<=nv;j++){
+        const row=[];
+        for(let i=0;i<=nu;i++){
+          row.push(project(point(i/nu,j/nv),cx,cy,S));
+        }
+        rows.push(row);
+      }
+
+      for(let j=0;j<nv;j++){
+        for(let i=0;i<nu;i++){
+          const a=rows[j][i],b=rows[j][i+1],c=rows[j+1][i+1],d=rows[j+1][i];
+          faces.push({a,b,c,d,z:(a.z+b.z+c.z+d.z)/4,u:(i+.5)/nu,v:(j+.5)/nv});
+        }
+      }
+      faces.sort((a,b)=>a.z-b.z);
+
+      for(const q of faces){
+        const n=normal(q.u,q.v);
+        ctx.beginPath();
+        ctx.moveTo(q.a.x,q.a.y);ctx.lineTo(q.b.x,q.b.y);
+        ctx.lineTo(q.c.x,q.c.y);ctx.lineTo(q.d.x,q.d.y);
+        ctx.closePath();
+        ctx.fillStyle=color(n);
+        ctx.fill();
+      }
+
+      // Long reflected studio lights
+      ctx.save();
+      ctx.globalCompositeOperation='screen';
+      for(let k=0;k<7;k++){
+        const u=(k/7+px*.04)%1;
+        ctx.beginPath();
+        for(let j=0;j<=nv;j++){
+          const p=project(point(u,j/nv),cx,cy,S);
+          if(j===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+        }
+        ctx.strokeStyle=`rgba(246,246,239,${light*(k%3===0?.10:.035)})`;
+        ctx.lineWidth=k%3===0?2:.7;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const hx=cx-S*.3+(px-.5)*S*.4,hy=cy-S*.48+(py-.5)*S*.25;
+      const glow=ctx.createRadialGradient(hx,hy,1,hx,hy,S*.7);
+      glow.addColorStop(0,`rgba(255,255,247,${light*.14})`);
+      glow.addColorStop(.2,`rgba(220,226,222,${light*.06})`);
+      glow.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=glow;
+      ctx.fillRect(cx-S*1.5,cy-S*1.5,S*3,S*3);
+
+      // Subtle floor reflection
+      ctx.save();
+      ctx.globalAlpha=.11;
+      ctx.translate(0,cy*2+S*.15);
+      ctx.scale(1,-.22);
+      ctx.drawImage(canvas,0,0,w,h);
+      ctx.restore();
+    }
+
+    function drawRipples(){
+      for(let i=ripples.length-1;i>=0;i--){
+        const p=ripples[i];
+        p.r+=1.5+speed*1.7;p.a-=.012;
+        if(p.a<=0){ripples.splice(i,1);continue;}
+        ctx.strokeStyle=`rgba(224,221,208,${p.a*.36*light})`;
+        ctx.lineWidth=.8;
+        ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.55,0,0,Math.PI*2);ctx.stroke();
+        ctx.strokeStyle=`rgba(224,221,208,${p.a*.16*light})`;
+        ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.7,p.r*.38,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+
+    function render(){
+      if(!root.isConnected)return;
+      t+=.012*speed;
+      if(!drag){
+        ry=mix(ry,tryy,.035);
+        rx=mix(rx,trx,.035);
+        tryy+=.0007*speed;
+      } else {
+        ry=mix(ry,tryy,.3);
+        rx=mix(rx,trx,.3);
+      }
+      background();
+      drawMetal();
+      drawRipples();
+
+      ctx.strokeStyle='rgba(225,225,215,.22)';
+      ctx.lineWidth=.7;
+      [[17,17,1,1],[w-17,17,-1,1],[17,h-17,1,-1],[w-17,h-17,-1,-1]].forEach(([x,y,sx,sy])=>{
+        ctx.beginPath();ctx.moveTo(x,y+sy*8);ctx.lineTo(x,y);ctx.lineTo(x+sx*8,y);ctx.stroke();
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  })();
+  </script>
+</div>
