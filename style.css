@@ -1,3 +1,12 @@
+.site-header {
+    text-align: center;
+}
+
+.site-header h1,
+.site-header p {
+    text-align: center;
+}
+
 /* 卡片容器 */
 .card-container {
     display: grid;
