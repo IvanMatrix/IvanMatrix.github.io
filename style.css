@@ -36,3 +36,46 @@
         gap: 18px;
     }
 }
+
+/* 分页区域 */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 35px auto;
+    padding: 10px;
+}
+
+/* 分页按钮 */
+.pagination button {
+    min-width: 42px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 鼠标悬停 */
+.pagination button:hover:not(:disabled) {
+    background: #eeeeee;
+}
+
+/* 当前页 */
+.pagination button.active {
+    background: #333;
+    color: #fff;
+    border-color: #333;
+}
+
+/* 不可点击 */
+.pagination button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
