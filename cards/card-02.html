@@ -91,6 +91,9 @@ function answer(raw) {
  if (includesAny(s, ['哦', '嗯', '原来是这样']))
   return '对';
 
+ if (includesAny(s, ['好', '行', '可以', '不错','OK', "Ok", "ok", "没毛病"]))
+  return '没毛病！';
+
  if (includesAny(s, ['笨']))
   return '我认.但无论你怎么讲,我只回复一句话: 我这种笨乌鸦,比关在大厂笼子里的"聪明鸟"好太多.';
   
