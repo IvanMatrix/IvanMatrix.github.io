@@ -1,0 +1,97 @@
+<div id="slx">
+<style>
+#slx{box-sizing:border-box;max-width:380px;margin:24px auto;padding:20px;border-radius:28px 28px 14px 14px;background:#3b1248;border:4px solid #e3b23c;color:#fff4dc;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center}
+#slx *{box-sizing:border-box}
+#slx .t{font-size:24px;font-weight:800;letter-spacing:4px;color:#ffd666}
+#slx .reels{display:flex;gap:8px;margin:14px 0;padding:10px;background:#e3b23c;border-radius:14px}
+#slx .r{flex:1;height:92px;line-height:92px;font-size:48px;background:#fffaf0;color:#222;border-radius:8px;box-shadow:inset 0 10px 14px -8px #0006,inset 0 -10px 14px -8px #0006}
+#slx .spin{filter:blur(2px)}
+#slx .msg{min-height:48px;font-weight:700}
+#slx .stat{display:flex;justify-content:space-between;margin:8px 0;font-variant-numeric:tabular-nums}
+#slx button{font:inherit;font-weight:800;border:0;border-radius:40px;cursor:pointer}
+#slx button:focus-visible{outline:3px solid #fff}
+#slx .go{width:100%;padding:12px;font-size:20px;background:#ff4f6d;color:#fff;box-shadow:0 5px 0 #a81f3b}
+#slx .go:active{transform:translateY(3px);box-shadow:0 2px 0 #a81f3b}
+#slx .go:disabled{opacity:.55;cursor:default}
+#slx .peek{margin-top:14px;padding:4px 14px;background:transparent;color:#ffd666;text-decoration:underline}
+</style>
+<div class="t">幸运老虎机</div>
+<div>虚拟金币，每次下注 10</div>
+<div class="reels" aria-live="polite"><div class="r">🍒</div><div class="r">🔔</div><div class="r">💎</div></div>
+<div class="msg" role="status">手气不错的话，一把就翻倍！</div>
+<div class="stat"><span>金币 <b class="c">100</b></span><span>已玩 <b class="n">0</b> 次</span></div>
+<button type="button" class="go">拉一把</button>
+<button type="button" class="peek snd">音效：开</button>
+<script>
+(function(){
+var root=document.getElementById("slx");
+var q=function(s){return root.querySelector(s);};
+var reels=root.querySelectorAll(".r"),go=q(".go"),msg=q(".msg");
+var S=["🍒","🔔","🍋","⭐","💎"];
+var coins,n,paid,won,gift,busy=false;
+var ac=null,mute=false;
+function unlock(){var A=window.AudioContext||window.webkitAudioContext;if(!A){return;}if(!ac){ac=new A();}if(ac.state==="suspended"){ac.resume();}}
+function tone(f,at,len,type,vol){if(mute||!ac){return;}var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len);}
+function tune(list,gap){for(var i=0;list.length>i;i++){tone(list[i],i*gap,.22,"triangle",.18);}}
+function sound(k){
+if(k==="win"||k==="small"){tune([523,659,784,1047],.09);}
+if(k==="big"){tune([523,659,784,1047,784,1047,1319,1568,1319,1568],.1);}
+if(k==="near"){tune([440,415,370],.16);}
+if(k==="miss"){tone(160,0,.2,"sine",.15);}
+}
+function reset(){coins=100;n=0;paid=0;won=0;gift=false;go.textContent="拉一把";msg.textContent="手气不错的话，一把就翻倍！";show();}
+function rand(){return Math.floor(Math.random()*S.length);}
+function phase(){return n>18?3:(n>7?2:1);}
+function pick(){
+if(8>n){return ["win","miss","win","win","near","big","win"][n-1];}
+var x=Math.random();
+if(19>n){return .12>x?"win":(.4>x?"small":(.75>x?"near":"miss"));}
+return .15>x?"small":(.6>x?"near":"miss");
+}
+function faces(k){
+var a=rand(),b=(a+1+Math.floor(Math.random()*4))%5;
+if(k==="big"){return [4,4,4];}
+if(k==="win"){a=a%4;return [a,a,a];}
+if(k==="near"){return [4,4,b===4?3:b];}
+if(k==="small"){return [0,0,b===0?2:b];}
+var c=(a+2)%5,d=(a+4)%5;return [a,c,d];
+}
+function show(){
+q(".c").textContent=coins;q(".n").textContent=n;
+
+}
+function settle(k,f){
+var pay={win:n===3?30:20,big:80,small:5,near:0,miss:0}[k];
+coins+=pay;won+=pay;
+for(var i=0;3>i;i++){reels[i].textContent=S[f[i]];reels[i].classList.remove("spin");}
+var text={win:"🎉 中了！+"+pay+"，你今天手气真旺！",big:"💥 超级大奖 +80！！",small:"✨ 恭喜赢得 5 金币！",near:"😫 就差一点点！下一把肯定行！",miss:"没中，再来一次？"}[k];
+if(30>coins){if(!gift){gift=true;coins+=30;text="🎁 别走！送你 30 金币翻本！";}}
+if(10>coins){text="金币输光了。";go.textContent="重新体验";}
+sound(k);
+if(text.indexOf("🎁")===0){setTimeout(function(){tune([784,988,1175],.1);},600);}
+msg.textContent=text;busy=false;go.disabled=false;show();
+}
+go.onclick=function(){
+if(busy){return;}
+if(10>coins){reset();return;}
+unlock();
+busy=true;go.disabled=true;coins-=10;paid+=10;n++;show();
+var k=pick(),f=faces(k),t=0;
+msg.textContent="转动中……";
+var timer=setInterval(function(){
+t++;
+tone(k==="near"&&t>18?300+t*20:900,0,.03,"square",.04);
+for(var i=0;3>i;i++){
+var stop=8+i*5+(i===2?(k==="near"?10:0):0);
+if(t===stop){tone(220,0,.09,"square",.12);}
+if(stop>t){reels[i].classList.add("spin");reels[i].textContent=S[rand()];}
+else{reels[i].classList.remove("spin");reels[i].textContent=S[f[i]];}
+}
+if(t>(k==="near"?28:18)){clearInterval(timer);settle(k,f);}
+},80);
+};
+q(".snd").onclick=function(){mute=!mute;this.textContent=mute?"音效：关":"音效：开";};
+reset();
+})();
+</script>
+</div>
